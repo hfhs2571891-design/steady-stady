@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STEADY-STADY | 制作 T.J</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #111726;
+    --surface-2: #1a2236;
+    --border: #263147;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --accent: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --orange: #fb923c;
+    --red: #f87171;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.45;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  button {
+    cursor: pointer; border: none; border-radius: 10px;
+    font-weight: 700; transition: transform 0.1s, opacity 0.15s;
+  }
+  button:active { transform: scale(0.97); }
+
+  /* Header */
+  .app-header {
+    height: 48px;
+    background: rgba(8, 12, 20, 0.96);
+    border-bottom: 1px solid var(--border);
+    padding: 0 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .brand-wrap { display: flex; align-items: baseline; gap: 7px; }
+  .brand-title { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: var(--primary); }
+  .brand-credit { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+  .header-actions { display: flex; align-items: center; gap: 5px; }
+  .pill-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 4px 8px; font-size: 0.7rem; border-radius: 999px;
+  }
+
+  /* Views */
+  .view { display: none; max-width: 1080px; margin: 0 auto; padding: 12px 14px 84px 14px; }
+  .view.active { display: block; }
+
+  /* HOME: Zero-Scroll 1-Screen Layout */
+  #view-home.active {
+    height: calc(100dvh - 48px - 64px);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .home-top-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 0 0 auto;
+  }
+  .metric-card {
+    background: linear-gradient(135deg, #121b30 0%, #17213a 100%);
+    border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px;
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+  }
+  .metric-label { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+  .metric-val { font-size: 1.2rem; font-weight: 900; line-height: 1.15; margin-top: 2px; }
+
+  /* Home Quick Action Hub */
+  .home-hub-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 0 0 auto;
+  }
+  .hub-btn {
+    border-radius: 14px; padding: 9px 12px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between;
+    border: 1px solid var(--border);
+  }
+  .hub-dojo {
+    background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(245,158,11,0.06));
+    border-color: rgba(251,191,36,0.5); color: #fef3c7;
+  }
+  .hub-status {
+    background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(129,140,248,0.08));
+    border-color: rgba(56,189,248,0.5); color: #e0f2fe;
+  }
+
+  /* Instagram Notes Style AI Teachers */
+  .home-notes-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+    padding: 8px 11px; flex: 1 1 auto; min-height: 0;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .notes-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
+  }
+  .ig-notes-row {
+    display: flex; gap: 11px; overflow-x: auto; align-items: flex-end; padding: 2px;
+    scrollbar-width: none;
+  }
+  .ig-notes-row::-webkit-scrollbar { display: none; }
+
+  .ig-teacher-node {
+    flex: 0 0 164px; display: flex; flex-direction: column; align-items: center; cursor: pointer;
+  }
+  .ig-speech {
+    background: var(--surface-2); border: 1px solid #36435e; color: #f8fafc;
+    font-size: 0.7rem; line-height: 1.32; padding: 7px 9px; border-radius: 13px;
+    width: 100%; height: 60px; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    margin-bottom: 5px;
+  }
+  .ig-speech.alert { border-color: var(--amber); background: rgba(251, 191, 36, 0.11); color: #fef3c7; }
+  .ig-avatar {
+    width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid var(--primary);
+    background: var(--bg); overflow: hidden; display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.92rem; color: var(--primary);
+  }
+  .ig-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .ig-name { font-size: 0.7rem; font-weight: 800; margin-top: 2px; }
+  .ig-subj { font-size: 0.62rem; font-weight: 700; }
+
+  /* Home 3 Steps */
+  .home-steps-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 0 0 auto;
+  }
+  .step-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+    padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .step-card.done { border-color: var(--green); background: rgba(52, 211, 153, 0.07); }
+  .step-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; font-weight: 800; }
+  .step-status { font-size: 0.84rem; font-weight: 900; margin: 3px 0; }
+  .bar-bg { height: 5px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-bottom: 6px; }
+  .bar-fg { height: 100%; background: var(--primary); transition: width 0.25s; }
+  .step-card.done .bar-fg { background: var(--green); }
+  .step-btn {
+    width: 100%; padding: 5px; font-size: 0.7rem;
+    background: var(--surface-2); color: var(--primary); border: 1px solid var(--border);
+  }
+
+  /* Common Cards & Controls */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px; margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .card-title { font-size: 0.98rem; font-weight: 800; margin: 0; }
+  .tabs { display: flex; gap: 7px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
+  .tab {
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 13px; border-radius: 999px; font-size: 0.8rem; white-space: nowrap;
+  }
+  .tab.active { color: #07101d; font-weight: 900; }
+
+  input[type="text"], input[type="date"], input[type="password"], select, textarea {
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; font-size: 0.88rem;
+  }
+
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); margin-right: 4px;
+  }
+
+  /* Library Big Visual Illustration Cards */
+  .lib-visual-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  .lib-vis-card {
+    background: var(--bg); border: 2px solid var(--border); border-radius: 16px;
+    padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.15s;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .lib-vis-card.active {
+    background: rgba(56, 189, 248, 0.12); border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+  .lib-vis-title { font-size: 0.88rem; font-weight: 900; }
+  .lib-vis-sub { font-size: 0.68rem; color: var(--muted); }
+
+  /* Study & AI Quiz Chat */
+  .chat-box {
+    max-height: 290px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+  }
+  .msg { margin-bottom: 10px; display: flex; gap: 9px; align-items: flex-start; font-size: 0.86rem; }
+  .msg.user { justify-content: flex-end; }
+  .msg-bubble {
+    background: var(--surface-2); border-left: 3px solid var(--primary);
+    padding: 9px 12px; border-radius: 12px; max-width: 88%;
+  }
+  .msg.user .msg-bubble { background: var(--primary-dark); border-left: none; color: #fff; }
+  .ai-diagram-box {
+    margin-top: 8px; background: #0c1424; border: 1px solid #334155; border-radius: 10px; padding: 8px;
+  }
+
+  /* 4-Choice Quiz Option Buttons */
+  .choice-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+  }
+  @media (max-width: 600px) { .choice-grid { grid-template-columns: 1fr; } }
+  .choice-btn {
+    background: var(--bg); color: var(--text); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; text-align: left; font-size: 0.88rem;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .choice-btn:hover { border-color: var(--primary); }
+  .choice-btn.correct { background: rgba(52, 211, 153, 0.2); border-color: var(--green); color: #d1fae5; }
+  .choice-btn.wrong { background: rgba(248, 113, 113, 0.2); border-color: var(--red); color: #fee2e2; }
+
+  /* Task Rows & Memorization Folder */
+  .task-item {
+    border-radius: 12px; padding: 11px 13px; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .task-item.ai-task {
+    background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35);
+    border-left: 5px solid var(--primary);
+  }
+  .task-item.real-task {
+    background: rgba(251, 146, 60, 0.08); border: 1px solid rgba(251, 146, 60, 0.35);
+    border-left: 5px solid var(--orange);
+  }
+  .task-item.checked { opacity: 0.48; }
+
+  .memo-folder-card {
+    background: linear-gradient(135deg, rgba(251,191,36,0.13), rgba(56,189,248,0.08));
+    border: 1.5px solid rgba(251,191,36,0.55); border-radius: 14px;
+    padding: 13px; margin-bottom: 12px;
+  }
+
+  /* Calendar 2-Column Layout */
+  .cal-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .cal-layout { grid-template-columns: 1fr; } }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { text-align: center; font-size: 0.72rem; color: var(--muted); font-weight: 700; padding: 4px 0; }
+  .cal-cell {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    min-height: 72px; padding: 4px; cursor: pointer; user-select: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cal-cell.today { border-color: var(--primary); }
+  .cal-cell.selected { background: rgba(56, 189, 248, 0.14); border-color: var(--primary); }
+  .cal-day-num { font-size: 0.74rem; font-weight: 800; }
+  .cal-vis-stack { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+  .cal-vis-badge {
+    font-size: 0.66rem; font-weight: 800; border-radius: 5px; padding: 1px 4px;
+    display: flex; align-items: center; gap: 2px; overflow: hidden; white-space: nowrap;
+  }
+
+  /* Calendar Date Horizontal Slider Picker */
+  .date-slider-strip {
+    display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .date-pill {
+    flex: 0 0 56px; text-align: center; padding: 7px 4px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+  }
+  .date-pill.active {
+    background: var(--primary); color: #07101d; border-color: var(--primary); font-weight: 900;
+  }
+
+  .book-ref-link { color: var(--amber); text-decoration: underline; cursor: pointer; font-weight: 800; }
+
+  /* Bottom 5-Tab Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 50;
+    background: rgba(8, 12, 20, 0.97); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+  }
+  .nav-btn {
+    background: transparent; color: var(--muted); font-size: 0.68rem; border-radius: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    position: relative;
+  }
+  .nav-btn.active { color: var(--primary); }
+  .nav-icon-wrap { position: relative; font-size: 1.18rem; line-height: 1; }
+  .red-dot {
+    display: none; position: absolute; top: -2px; right: -6px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ef4444; border: 2px solid var(--bg);
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
+  }
+  .red-dot.show { display: block; }
+
+  /* Modal & Check Animation */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    z-index: 100; align-items: center; justify-content: center; padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    width: 100%; max-width: 720px; max-height: 91vh; overflow-y: auto; padding: 18px;
+  }
+  .modal-box.fullscreen-test {
+    max-width: 940px; min-height: 82vh; display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  .check-anim-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(8, 12, 20, 0.78); align-items: center; justify-content: center; flex-direction: column;
+  }
+  .check-anim-overlay.show { display: flex; }
+  .check-circle {
+    width: 104px; height: 104px; border-radius: 50%; background: var(--green); color: #052e16;
+    display: flex; align-items: center; justify-content: center; font-size: 3.4rem; font-weight: 900;
+    animation: popCheck 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 32px rgba(52, 211, 153, 0.65);
+  }
+  @keyframes popCheck {
+    0% { transform: scale(0.2); opacity: 0; }
+    70% { transform: scale(1.14); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand-wrap">
+    <span class="brand-title">STEADY-STADY</span>
+    <span class="brand-credit">制作 T.J</span>
+  </div>
+  <div class="header-actions">
+    <button class="pill-btn" onclick="openGeminiApiSettings()">🔑 APIキー設定</button>
+    <button class="pill-btn" onclick="openSubjectColorModal()">🎨 教科色</button>
+    <button class="pill-btn" onclick="openWeeklyTargetModal()">🎯 週間目標</button>
+    <button class="pill-btn" onclick="openRecordModal()">⏱️ 一括記録</button>
+    <button class="pill-btn" onclick="openClassSyncModal()">🌐 同期</button>
+    <button class="pill-btn" onclick="openBackupModal()">💾</button>
+  </div>
+</header>
+
+<!-- ==================== 1. HOME (Zero-Scroll 1 Screen) ==================== -->
+<section id="view-home" class="view active">
+  <!-- Top 2 Metrics -->
+  <div class="home-top-grid">
+    <div class="metric-card" onclick="openExamDateModal()">
+      <div>
+        <div class="metric-label" id="examLabelText">🎯 共通テスト模試まで</div>
+        <div class="metric-val" style="color:var(--amber);" id="examCountdownText">あと --日</div>
+      </div>
+      <span style="font-size:0.68rem;color:var(--muted);">日程変更 ›</span>
+    </div>
+    <div class="metric-card" onclick="openWeeklyTargetModal()">
+      <div>
+        <div class="metric-label">⏱️ 今週の目標時間との差</div>
+        <div class="metric-val" style="color:var(--primary);" id="weeklyDiffText">あと --分</div>
+      </div>
+      <span style="font-size:0.68rem;color:var(--muted);" id="weeklySubText">目標設定 ›</span>
+    </div>
+  </div>
+
+  <!-- Quick Hub: Memorization Dojo & Current Status Report -->
+  <div class="home-hub-grid">
+    <button class="hub-btn hub-dojo" onclick="openMemorizationDojoHome()">
+      <div>
+        <div style="font-size:0.84rem;font-weight:900;">🥋 暗記道場</div>
+        <div style="font-size:0.65rem;opacity:0.85;">教科別ボタン・達成度・4択切替</div>
+      </div>
+      <span style="font-size:1.1rem;">›</span>
+    </button>
+    <button class="hub-btn hub-status" onclick="openCurrentStatusModal()">
+      <div>
+        <div style="font-size:0.84rem;font-weight:900;">📊 現状確認</div>
+        <div style="font-size:0.65rem;opacity:0.85;">できる/できない＋根拠ノート</div>
+      </div>
+      <span style="font-size:1.1rem;">›</span>
+    </button>
+  </div>
+
+  <!-- Middle: Instagram Notes Style AI Teachers -->
+  <div class="home-notes-box">
+    <div class="notes-header">
+      <span style="font-size:0.74rem;font-weight:800;color:var(--muted);">💬 AI先生からのノート（学習履歴から自動分析）</span>
+      <button onclick="openTeacherModal(null)" style="background:var(--surface-2);color:var(--primary);border:1px solid var(--border);padding:2px 8px;font-size:0.68rem;">＋ 先生を追加</button>
+    </div>
+    <div class="ig-notes-row" id="igTeachersRow"></div>
+  </div>
+
+  <!-- Bottom: Today's 3 Steps (Auto-linked) -->
+  <div class="home-steps-grid">
+    <div class="step-card" id="stepCard-study">
+      <div class="step-top"><span>① 勉強</span><span id="stepBadge-study">未着手</span></div>
+      <div class="step-status" id="stepStat-study">0問 言語化</div>
+      <div class="bar-bg"><div class="bar-fg" id="stepBar-study" style="width:0%;"></div></div>
+      <button class="step-btn" onclick="switchView('study')">スタディへ →</button>
+    </div>
+
+    <div class="step-card" id="stepCard-review">
+      <div class="step-top"><span>② 復習</span><span id="stepBadge-review">残り 0件</span></div>
+      <div class="step-status" id="stepStat-review">0 / 0 完了</div>
+      <div class="bar-bg"><div class="bar-fg" id="stepBar-review" style="width:0%;"></div></div>
+      <button class="step-btn" onclick="switchView('tasks')">残量タスクへ →</button>
+    </div>
+
+    <div class="step-card" id="stepCard-record">
+      <div class="step-top"><span>③ 記録</span><span id="stepBadge-record">未記録</span></div>
+      <div class="step-status" id="stepStat-record">今日 0分</div>
+      <div class="bar-bg"><div class="bar-fg" id="stepBar-record" style="width:0%;"></div></div>
+      <button class="step-btn" onclick="openRecordModal()">一括記録 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. STUDY ==================== -->
+<section id="view-study" class="view">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">🖥️ スタディ（AI先生との思考言語化）</h2>
+      <div style="display:flex;gap:6px;">
+        <select id="studySubjSelect" style="width:auto;padding:5px 9px;" onchange="refreshStudyTeacher()"></select>
+        <select id="studyTeacherSelect" style="width:auto;padding:5px 9px;"></select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <label style="background:var(--bg);border:1.5px dashed var(--primary);border-radius:10px;padding:9px;text-align:center;font-size:0.8rem;cursor:pointer;">
+        📷 問題写真・画像を撮る / 選ぶ
+        <input type="file" accept="image/*" style="display:none;" onchange="uploadStudyProblem(event)">
+      </label>
+      <button onclick="loadSampleStudy()" style="background:var(--surface-2);color:var(--primary);border:1px solid var(--border);font-size:0.8rem;">
+        ⚡ サンプル問題（双曲線・接線）で試す
+      </button>
+    </div>
+
+    <div id="studyUploadedPreview" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:10px;font-size:0.8rem;"></div>
+
+    <div class="chat-box" id="studyChatBox"></div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input type="text" id="studyUserInput" placeholder="「なぜこの式・方針になるのか」を自分の言葉で説明..." onkeydown="if(event.key==='Enter')sendStudyTurn()">
+      <button onclick="sendStudyTurn()" style="background:var(--primary);color:#07101d;padding:0 16px;">送信</button>
+    </div>
+
+    <button onclick="openSaveNoteDialog()" style="width:100%;background:var(--green);color:#07101d;padding:10px;font-size:0.9rem;">
+      ⭐ 理解完了！単元・タイトル・カテゴリを決めてライブラリの「ノート」へ登録
+    </button>
+  </div>
+</section>
+
+<!-- ==================== 3. LIBRARY ==================== -->
+<section id="view-library" class="view">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">📚 ライブラリ</h2>
+      <button onclick="openSubjectColorModal()" class="pill-btn">🎨 教科の色分けを変更</button>
+    </div>
+
+    <div class="lib-visual-grid">
+      <div class="lib-vis-card active" id="libMode-book" onclick="switchLibMode('book')">
+        <svg width="46" height="42" viewBox="0 0 64 56">
+          <path d="M6 10 C18 6, 28 10, 32 14 L32 48 C28 44, 18 40, 6 44 Z" fill="#38bdf8" opacity="0.88"/>
+          <path d="M58 10 C46 6, 36 10, 32 14 L32 48 C36 44, 46 40, 58 44 Z" fill="#0284c7"/>
+          <line x1="12" y1="20" x2="26" y2="22" stroke="#080c14" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="12" y1="28" x2="26" y2="30" stroke="#080c14" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="38" y1="22" x2="52" y2="20" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="38" y1="30" x2="52" y2="28" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="lib-vis-title">ブック</div>
+        <div class="lib-vis-sub" id="visCount-book">暗記・辞書</div>
+      </div>
+
+      <div class="lib-vis-card" id="libMode-note" onclick="switchLibMode('note')">
+        <svg width="46" height="42" viewBox="0 0 64 56">
+          <rect x="14" y="6" width="38" height="44" rx="5" fill="#fbbf24"/>
+          <rect x="10" y="13" width="8" height="4" rx="2" fill="#f8fafc"/>
+          <rect x="10" y="25" width="8" height="4" rx="2" fill="#f8fafc"/>
+          <rect x="10" y="37" width="8" height="4" rx="2" fill="#f8fafc"/>
+          <polygon points="34,14 37,20 44,21 39,26 40,33 34,29 28,33 29,26 24,21 31,20" fill="#080c14"/>
+          <line x1="22" y1="40" x2="44" y2="40" stroke="#080c14" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="lib-vis-title">ノート</div>
+        <div class="lib-vis-sub" id="visCount-note">理屈・導出</div>
+      </div>
+
+      <div class="lib-vis-card" id="libMode-quiz" onclick="switchLibMode('quiz')">
+        <svg width="46" height="42" viewBox="0 0 64 56">
+          <rect x="12" y="6" width="40" height="44" rx="5" fill="#34d399"/>
+          <path d="M21 22 L27 28 L42 15" fill="none" stroke="#052e16" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="21" y1="36" x2="43" y2="36" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+          <line x1="21" y1="43" x2="35" y2="43" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div class="lib-vis-title">確認テスト集</div>
+        <div class="lib-vis-sub" id="visCount-quiz">4択＆AI対話</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="libSubjectTabs"></div>
+
+    <div id="libArea-book">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+        <div class="tabs" id="bookSubTabs" style="margin-bottom:0;"></div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="openAddBookModal()" style="background:var(--surface-2);color:var(--primary);border:1px solid var(--border);padding:6px 10px;font-size:0.76rem;">＋ 新規ブック追加</button>
+          <button onclick="startLargeBookTest()" style="background:var(--amber);color:#07101d;padding:6px 12px;font-size:0.78rem;">📝 大画面テスト</button>
+        </div>
+      </div>
+      <div id="bookItemsList"></div>
+    </div>
+
+    <div id="libArea-note" style="display:none;">
+      <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;margin-bottom:10px;">
+        <select id="filterNoteUnit" onchange="renderLibNotes()"><option value="all">単元：すべて</option></select>
+        <select id="filterNoteCat" onchange="renderLibNotes()"><option value="all">カテゴリ：すべて</option></select>
+        <select id="filterNoteStar" onchange="renderLibNotes()">
+          <option value="all">⭐︎状態：すべて</option>
+          <option value="starred">⭐ 理解済のみ</option>
+          <option value="unstarred">☆ ⭐︎消失のみ</option>
+        </select>
+        <select id="filterNoteDate" onchange="renderLibNotes()">
+          <option value="newest">登録日：新しい順</option>
+          <option value="oldest">登録日：古い順</option>
+        </select>
+      </div>
+      <div id="noteItemsList"></div>
+    </div>
+
+    <div id="libArea-quiz" style="display:none;">
+      <div id="quizCollectionList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. REMAINING TASKS ==================== -->
+<section id="view-tasks" class="view">
+  <div class="card">
+    <div class="card-head">
+      <h2 class="card-title">✅ 残量タスク（今日仕上げる復習 ＆ 現実の課題・提出物）</h2>
+    </div>
+
+    <div id="memoFolderArea"></div>
+
+    <div style="display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;margin-bottom:12px;">
+      <select id="newRealSubj" style="width:auto;"></select>
+      <input type="date" id="newRealDue" style="width:auto;">
+      <input type="text" id="newRealTitle" placeholder="現実の課題・提出物を追加（例：数学ワーク p.42〜45提出）">
+      <button onclick="addRealAssignment()" style="background:var(--orange);color:#07101d;padding:0 14px;">＋ 課題追加</button>
+    </div>
+
+    <div style="display:flex;gap:12px;font-size:0.74rem;margin-bottom:10px;flex-wrap:wrap;">
+      <span style="color:var(--primary);">■ 青枠：確認クイズ（暗記物は4択 ／ 思考・ノート系はAI先生との対話＆その都度合格判定！）</span>
+      <span style="color:var(--orange);">■ 橙枠：現実での課題・提出物（チェックボックスのみ・完了判定は個人保存）</span>
+    </div>
+
+    <div id="allTasksList"></div>
+  </div>
+</section>
+
+<!-- ==================== 5. SHARED CALENDAR & DEADLINES ==================== -->
+<section id="view-calendar" class="view">
+  <div class="card">
+    <div class="card-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <h2 class="card-title">📅 共有カレンダー・締め切り日程</h2>
+        <button onclick="changeCalMonth(-1)" class="pill-btn">◀</button>
+        <strong id="calMonthLabel" style="font-size:0.95rem;">2026年 12月</strong>
+        <button onclick="changeCalMonth(1)" class="pill-btn">▶</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="adminLockBadge" style="font-size:0.74rem;color:var(--muted);">🔒 全体編集ロック中</span>
+        <button onclick="openCalendarSettingsModal()" style="background:var(--surface-2);color:var(--primary);border:1px solid var(--border);padding:6px 11px;font-size:0.78rem;">⚙️ 設定・書き込み</button>
+      </div>
+    </div>
+
+    <div id="aiCalCleanupBanner"></div>
+
+    <div class="cal-layout">
+      <div>
+        <div class="cal-grid" style="margin-bottom:4px;">
+          <div class="cal-dow" style="color:var(--red);">日</div>
+          <div class="cal-dow">月</div><div class="cal-dow">火</div><div class="cal-dow">水</div><div class="cal-dow">木</div><div class="cal-dow">金</div>
+          <div class="cal-dow" style="color:var(--primary);">土</div>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:8px;">
+          💡 任意の日付マスを<strong>長押し</strong>（または右クリック）でも書き込み画面に飛びます。 ｜ 📋提出物 ／ 📝定期テスト ／ 🔥模試
+        </div>
+      </div>
+
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;">
+        <h3 style="margin:0 0 10px 0;font-size:0.9rem;color:var(--amber);">📋 課題・提出物 ＆ 試験日程</h3>
+        <div id="calendarRightList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bottom 5-Tab Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchView('home')">
+    <div class="nav-icon-wrap">🏠</div>ホーム
+  </button>
+  <button class="nav-btn" id="nav-study" onclick="switchView('study')">
+    <div class="nav-icon-wrap">🖥️</div>スタディ
+  </button>
+  <button class="nav-btn" id="nav-library" onclick="switchView('library')">
+    <div class="nav-icon-wrap">📚</div>ライブラリ
+  </button>
+  <button class="nav-btn" id="nav-tasks" onclick="switchView('tasks')">
+    <div class="nav-icon-wrap">✅<span class="red-dot" id="dot-tasks"></span></div>残量タスク
+  </button>
+  <button class="nav-btn" id="nav-calendar" onclick="switchView('calendar')">
+    <div class="nav-icon-wrap">📅<span class="red-dot" id="dot-calendar"></span></div>共有カレンダー
+  </button>
+</nav>
+
+<div class="modal-bg" id="modalBg"><div class="modal-box" id="modalBox"></div></div>
+
+<div class="check-anim-overlay" id="checkAnimOverlay">
+  <div class="check-circle">✔</div>
+  <div style="margin-top:14px;font-size:1.1rem;font-weight:900;color:#fff;" id="checkAnimLabel">完了チェック反映！</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'STEADY_STADY_TJ_V4';
+const GEMINI_API_KEY_STORAGE = 'STEADY_STADY_GEMINI_API_KEY';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const ADMIN_PASS = 'mysteady';
+
+function todayStr(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+const SUBJECTS = ['英語', '数学', '国語', '物理', '化学', '地理', '情報'];
+const SUBJ_ICONS = { '英語': '🔤', '数学': '📐', '国語': '📜', '物理': '⚡', '化学': '🧪', '地理': '🌍', '情報': '💻', '全教科': '🎯' };
+
+const DISTINCT_PALETTE = [
+  { hex: '#38bdf8', name: 'スカイブルー' },
+  { hex: '#f87171', name: 'クリムゾンレッド' },
+  { hex: '#fbbf24', name: 'アンバーイエロー' },
+  { hex: '#a78bfa', name: 'バイオレット' },
+  { hex: '#34d399', name: 'エメラルドグリーン' },
+  { hex: '#fb923c', name: 'サンセットオレンジ' },
+  { hex: '#f472b6', name: 'ローズピンク' },
+  { hex: '#2dd4bf', name: 'ティール' },
+  { hex: '#a3e635', name: 'ライム' },
+  { hex: '#818cf8', name: 'インディゴ' }
+];
+
+const DEFAULT_SUBJECT_COLORS = {
+  '英語': '#38bdf8',
+  '数学': '#f87171',
+  '国語': '#fbbf24',
+  '物理': '#a78bfa',
+  '化学': '#34d399',
+  '地理': '#fb923c',
+  '情報': '#f472b6'
+};
+
+const DEFAULT_STATE = {
+  examGoal: { title: '共通テスト模試', date: todayStr(21) },
+  weeklyTargetMin: 1200,
+  subjectColors: { ...DEFAULT_SUBJECT_COLORS },
+  teachers: [],
+  books: {
+    '英語': [
+      { id: 'bk_en_1', name: 'マイ単語帳', items: [
+        { id: 'w1', term: 'inevitably', enAudio: 'inevitably', meaning: '必然的に、避けられないほど', detail: '副詞。長文の論理展開で頻出。', nextReview: todayStr(0), wrongCount: 1 },
+        { id: 'w2', term: 'distort', enAudio: 'distort', meaning: '〜を歪める、曲解する', detail: '他動詞。distort the truth（真実を歪める）。', nextReview: todayStr(0), wrongCount: 1 },
+        { id: 'w3', term: 'compensate', enAudio: 'compensate', meaning: '埋め合わせをする、補償する', detail: 'compensate for A の形で頻出。', nextReview: todayStr(2), wrongCount: 0 },
+        { id: 'w4', term: 'vulnerable', enAudio: 'vulnerable', meaning: '傷つきやすい、脆弱な', detail: 'be vulnerable to A（Aに対して弱い）。', nextReview: todayStr(2), wrongCount: 0 }
+      ]},
+      { id: 'bk_en_2', name: 'マイ熟語帳', items: [
+        { id: 'id1', term: 'account for', enAudio: 'account for', meaning: '①〜を説明する ②（割合）を占める', detail: '評論・図表問題の両方で最頻出。', nextReview: todayStr(0), wrongCount: 0 },
+        { id: 'id2', term: 'take A for granted', enAudio: 'take it for granted', meaning: 'Aを当然のことと思う', detail: 'take it for granted that S V の形をとる。', nextReview: todayStr(3), wrongCount: 0 }
+      ]},
+      { id: 'bk_en_3', name: '俺の文法BOOK', items: [
+        { id: 'gr1', term: '仮定法過去完了', enAudio: 'If I had known the truth, I would have told you.', meaning: 'If S had p.p., S would have p.p.（過去の事実に反する仮定）', detail: '例文：If I had known the truth, I would have told you.', nextReview: todayStr(1), wrongCount: 0 }
+      ]}
+    ],
+    '数学': [
+      { id: 'bk_ma_1', name: '公式・定理・処理辞典', items: [
+        { id: 'mf1', term: '双曲線の接線公式', enAudio: '', meaning: 'x_1 x / a^2 - y_1 y / b^2 = 1', detail: '双曲線上の点 (x_1, y_1) における接線。x^2 を x_1 x に置き換える。', nextReview: todayStr(0), wrongCount: 1 },
+        { id: 'mf2', term: '点と直線の距離', enAudio: '', meaning: 'd = |ax_1 + by_1 + c| / √(a^2 + b^2)', detail: '円の接線条件（中心と直線の距離＝半径r）とセットで使う。', nextReview: todayStr(0), wrongCount: 0 }
+      ]}
+    ],
+    '国語': [
+      { id: 'bk_ja_1', name: 'マイ古文単語・文法BOOK', items: [
+        { id: 'jw1', term: 'おどろく', enAudio: '', meaning: '①ハッと気づく ②目を覚ます', detail: '現代語の「びっくりする」ではない。', nextReview: todayStr(1), wrongCount: 0 }
+      ]},
+      { id: 'bk_ja_2', name: 'マイ漢文句法BOOK', items: [
+        { id: 'jh1', term: '豈〜哉（あに〜や）', enAudio: '', meaning: 'どうして〜か、いや〜ない（反語）', detail: '文末は連体形＋「や」で反語。', nextReview: todayStr(2), wrongCount: 0 }
+      ]}
+    ],
+    '物理': [
+      { id: 'bk_ph_1', name: '公式・定理・処理辞典', items: [
+        { id: 'pf1', term: '力学的エネルギー保存則', enAudio: '', meaning: '1/2 mv^2 + mgh + 1/2 kx^2 = 一定', detail: '非保存力が仕事をしないときに成立。', nextReview: todayStr(1), wrongCount: 0 }
+      ]}
+    ],
+    '化学': [
+      { id: 'bk_ch_1', name: '公式・定理・処理辞典', items: [
+        { id: 'cf1', term: '理想気体の状態方程式', enAudio: '', meaning: 'PV = nRT', detail: '単位系を揃えること（P[Pa], V[L], T[K]）。', nextReview: todayStr(1), wrongCount: 0 }
+      ]}
+    ],
+    '地理': [
+      { id: 'bk_ge_1', name: '単元別重要データ＆解法BOOK', items: [
+        { id: 'gf1', term: 'ケッペンの気候区分（Cs）', enAudio: '', meaning: '地中海性気候：夏に乾燥・冬に温暖湿潤', detail: '夏は亜熱帯高圧帯、冬は偏西風帯の影響。', nextReview: todayStr(2), wrongCount: 0 }
+      ]}
+    ],
+    '情報': [
+      { id: 'bk_in_1', name: 'アルゴリズム・重要用語BOOK', items: [
+        { id: 'if1', term: '二分探索法', enAudio: '', meaning: '整列済みデータの中央値と比較して探索範囲を半分に絞る', detail: '最大比較回数は log_2 N 回。', nextReview: todayStr(2), wrongCount: 0 }
+      ]}
+    ]
+  },
+  notes: [
+    {
+      id: 'nt1', subj: '数学', unit: '式と曲線', cat: '二次曲線・接線処理',
+      title: '双曲線と円の接線条件の言語化', date: todayStr(-1), star: false,
+      body: '双曲線上の接点を (x_1, y_1) とおき、[[双曲線の接線公式]] で接線の方程式を立てる。その後、この接線が円に接する条件として [[点と直線の距離]] ＝半径 r を使うと計算が破綻しない。',
+      quizQ: '双曲線と円の共通接線を求めるとき、連立して判別式D=0にする代わりに使うべき2段階の処理を自分の言葉で説明せよ。',
+      quizA: '①双曲線上の接点をおいて接線公式で直線を表す ②円の中心と直線の距離＝半径r で立式する。'
+    },
+    {
+      id: 'nt2', subj: '地理', unit: '地形・気候', cat: '系統地理・因果整理',
+      title: '扇状地と三角州の土地利用と成因の違い', date: todayStr(-2), star: true,
+      body: '山麓の谷口に土砂が堆積してできる扇状地は水はけが良いため果樹園になり、河口付近の三角州は細粒物質が堆積し水田に利用される。[[ケッペンの気候区分（Cs）]] の地域でも河川の堆積地形は重要。',
+      quizQ: '扇状地で果樹園が多く、三角州で水田が多くなる理由を「粒子の大きさと水はけ」の観点から説明せよ。',
+      quizA: '扇状地は礫が多く水はけが良いため果樹園向き、三角州は泥・砂が堆積し保水性が高いため水田向き。'
+    }
+  ],
+  // quizKind: 'memory_4choice' (4択) vs 'ai_dialogue' (AI先生との対話＆その都度合格判定)
+  checkQuizzes: [
+    {
+      id: 'cq1', quizKind: 'ai_dialogue', subj: '数学', title: '【思考言語化】双曲線と円の接線条件',
+      linkedNoteId: 'nt1',
+      q: '双曲線と円の接線を求めるとき、最初に接点 (x_1, y_1) をおいた後、円の接線条件をどう処理する？自分の言葉で説明して！',
+      a: '接線の方程式と円の中心との距離が半径rに等しい（点と直線の距離）と立式する。'
+    },
+    {
+      id: 'cq2', quizKind: 'memory_4choice', subj: '英語', title: '【暗記4択】頻出英単語 "inevitably" の意味',
+      linkedBookItemId: 'w1',
+      q: '英単語 "inevitably" の意味として最も適切なものを選べ。',
+      choices: ['必然的に、避けられないほど', '〜を歪める、曲解する', '埋め合わせをする、補償する', '傷つきやすい、脆弱な'],
+      correctIndex: 0
+    }
+  ],
+  memoFolderItems: [
+    { id: 'mf_item_1', subj: '英語', bookId: 'bk_en_1', itemId: 'w1', term: 'inevitably', reason: '前回確認テスト未定着' },
+    { id: 'mf_item_2', subj: '英語', bookId: 'bk_en_1', itemId: 'w2', term: 'distort', reason: '前回確認テスト未定着' },
+    { id: 'mf_item_3', subj: '数学', bookId: 'bk_ma_1', itemId: 'mf1', term: '双曲線の接線公式', reason: '忘却曲線復習タイミング' }
+  ],
+  tasks: [
+    { id: 'tk_ai_1', type: 'ai', subj: '数学', title: '【AI対話】双曲線の問題の言語化チェック（昨日未定着分）', targetMode: 'quiz', targetId: 'cq1' },
+    { id: 'tk_ai_2', type: 'ai', subj: '英語', title: '【4択暗記】頻出英単語 "inevitably" 確認クイズ', targetMode: 'quiz', targetId: 'cq2' },
+    { id: 'tk_real_1', type: 'real', subj: '数学', due: todayStr(2), title: '4STEP 数学C 演習プリント提出（クラス共有課題）' },
+    { id: 'tk_real_2', type: 'real', subj: '英語', due: todayStr(4), title: '英語長文ワーク Lesson 5 予習ノート提出' }
+  ],
+  completedTaskIds: [],
+  calendarEvents: [
+    { id: 'ce_old', scope: 'shared', kind: 'assignment', subj: '英語', date: todayStr(-1), title: '英単語小テスト範囲プリント提出' },
+    { id: 'ce1', scope: 'shared', kind: 'assignment', subj: '数学', date: todayStr(2), title: '数学C 演習プリント提出' },
+    { id: 'ce2', scope: 'shared', kind: 'exam', subj: '全教科', date: todayStr(10), title: '第2回 定期考査（数学・英語）' },
+    { id: 'ce3', scope: 'shared', kind: 'mock', subj: '全教科', date: todayStr(21), title: '共通テスト模試（全員受験）' }
+  ],
+  dismissedCleanupIds: [],
+  studyLogs: [
+    { date: todayStr(-2), subj: '地理', memo: '地形の振り返り演習', min: 70 },
+    { date: todayStr(-1), subj: '数学', memo: '双曲線の接線問題', min: 65 }
+  ],
+  todayStudyCount: 0,
+  forgettingMode: true,
+  dojo4ChoiceMode: false,
+  unreadBadges: { tasks: true, calendar: true }
+};
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+(function ensureUniqueSubjectColors() {
+  if (!state.subjectColors) state.subjectColors = { ...DEFAULT_SUBJECT_COLORS };
+  const used = new Set();
+  SUBJECTS.forEach(s => {
+    let c = (state.subjectColors[s] || '').toLowerCase();
+    if (!c || used.has(c)) {
+      const avail = DISTINCT_PALETTE.find(p => !used.has(p.hex.toLowerCase()));
+      c = avail ? avail.hex : DEFAULT_SUBJECT_COLORS[s];
+      state.subjectColors[s] = c;
+    }
+    used.add(c.toLowerCase());
+  });
+})();
+
+let adminUnlocked = false;
+let curLibMode = 'book';
+let curLibSubj = '英語';
+let curBookId = 'bk_en_1';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDate = todayStr(0);
+let studyDraft = null;
+let studyProblemImage = null;
+let studyConversation = [];
+let studyRequestInFlight = false;
+
+async function callGemini(contents, systemInstruction, responseSchema) {
+  const apiKey = localStorage.getItem(GEMINI_API_KEY_STORAGE);
+  if (!apiKey) throw new Error('Gemini APIキーが未設定です。ヘッダーの「🔑 APIキー設定」から登録してください。');
+
+  const generationConfig = { temperature: 0.4 };
+  if (responseSchema) {
+    generationConfig.responseMimeType = 'application/json';
+    generationConfig.responseSchema = responseSchema;
+  }
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents,
+        generationConfig
+      })
+    }
+  );
+  const result = await response.json();
+  if (!response.ok) {
+    const message = result.error && result.error.message ? result.error.message : `HTTP ${response.status}`;
+    throw new Error(`Gemini APIエラー: ${message}`);
+  }
+  const text = result.candidates && result.candidates[0] &&
+    result.candidates[0].content && result.candidates[0].content.parts &&
+    result.candidates[0].content.parts.map(part => part.text || '').join('').trim();
+  if (!text) throw new Error('Gemini APIから応答テキストを取得できませんでした。');
+  return text;
+}
+
+function appendChatMessage(box, speaker, message, style) {
+  const row = document.createElement('div');
+  row.className = 'msg';
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  if (style) bubble.style.cssText = style;
+  if (speaker) {
+    const strong = document.createElement('strong');
+    strong.textContent = `${speaker}：`;
+    bubble.appendChild(strong);
+    bubble.appendChild(document.createElement('br'));
+  }
+  bubble.appendChild(document.createTextNode(message));
+  row.appendChild(bubble);
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function openGeminiApiSettings() {
+  openModal(`
+    <h3 style="margin-top:0;">🔑 Gemini APIキー設定</h3>
+    <p style="font-size:0.82rem;color:var(--muted);">APIキーはこのブラウザーのlocalStorageに保存され、Gemini APIへのリクエストに使われます。</p>
+    <label for="geminiApiKeyInput" style="font-size:0.78rem;color:var(--muted);">Gemini APIキー</label>
+    <input type="password" id="geminiApiKeyInput" autocomplete="off" placeholder="AIza..." value="${escapeHtml(localStorage.getItem(GEMINI_API_KEY_STORAGE) || '')}">
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button onclick="closeModal()" style="flex:1;background:var(--surface-2);color:var(--text);padding:9px;">キャンセル</button>
+      <button onclick="saveGeminiApiKey()" style="flex:1;background:var(--primary);color:#07101d;padding:9px;">保存</button>
+    </div>
+    <button onclick="removeGeminiApiKey()" style="width:100%;margin-top:8px;background:rgba(248,113,113,0.15);color:var(--red);padding:8px;">保存済みキーを削除</button>
+  `);
+  window.saveGeminiApiKey = () => {
+    const key = document.getElementById('geminiApiKeyInput').value.trim();
+    if (!key) return alert('APIキーを入力してください。削除する場合は「保存済みキーを削除」を押してください。');
+    localStorage.setItem(GEMINI_API_KEY_STORAGE, key);
+    closeModal();
+    alert('Gemini APIキーをこのブラウザーに保存しました。');
+  };
+  window.removeGeminiApiKey = () => {
+    localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+    closeModal();
+    alert('保存済みのGemini APIキーを削除しました。');
+  };
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function subjColor(s) {
+  return (state.subjectColors && state.subjectColors[s]) || DEFAULT_SUBJECT_COLORS[s] || '#38bdf8';
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateNotificationDots();
+}
+
+function updateNotificationDots() {
+  const dt = document.getElementById('dot-tasks');
+  const dc = document.getElementById('dot-calendar');
+  if (dt) dt.classList.toggle('show', !!state.unreadBadges.tasks);
+  if (dc) dc.classList.toggle('show', !!state.unreadBadges.calendar);
+}
+
+function playCheckSuccessAnim(labelText) {
+  const ov = document.getElementById('checkAnimOverlay');
+  document.getElementById('checkAnimLabel').textContent = labelText || '完了チェック反映！';
+  ov.classList.add('show');
+  setTimeout(() => ov.classList.remove('show'), 1050);
+}
+
+/* ==================== VIEW NAVIGATION ==================== */
+function switchView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + v).classList.add('active');
+
+  if (v === 'tasks') { state.unreadBadges.tasks = false; saveState(); renderTasksPage(); }
+  if (v === 'calendar') { state.unreadBadges.calendar = false; saveState(); renderCalendarPage(); }
+  if (v === 'home') renderHome();
+  if (v === 'study') renderStudySetup();
+  if (v === 'library') renderLibrary();
+}
+
+/* ==================== 1. HOME ==================== */
+function renderHome() {
+  updateNotificationDots();
+
+  const goalDate = new Date(state.examGoal.date + 'T00:00:00');
+  const nowDate = new Date(todayStr(0) + 'T00:00:00');
+  const diffDays = Math.max(0, Math.ceil((goalDate - nowDate) / 86400000));
+  document.getElementById('examLabelText').textContent = `🎯 ${state.examGoal.title}まで`;
+  document.getElementById('examCountdownText').textContent = `あと ${diffDays}日`;
+
+  let weekMin = 0;
+  for (let i = -6; i <= 0; i++) {
+    const d = todayStr(i);
+    weekMin += state.studyLogs.filter(l => l.date === d).reduce((s, x) => s + Number(x.min), 0);
+  }
+  const remainMin = state.weeklyTargetMin - weekMin;
+  document.getElementById('weeklySubText').textContent = `目標 ${state.weeklyTargetMin}分（済 ${weekMin}分）`;
+  if (remainMin > 0) {
+    const h = Math.floor(remainMin / 60), m = remainMin % 60;
+    document.getElementById('weeklyDiffText').style.color = 'var(--primary)';
+    document.getElementById('weeklyDiffText').textContent = h > 0 ? `あと ${h}時間${m}分` : `あと ${m}分`;
+  } else {
+    document.getElementById('weeklyDiffText').style.color = 'var(--green)';
+    document.getElementById('weeklyDiffText').textContent = `達成！ +${Math.abs(remainMin)}分`;
+  }
+
+  const row = document.getElementById('igTeachersRow');
+  if (state.teachers.length === 0) {
+    row.innerHTML = `
+      <div class="ig-teacher-node" onclick="openTeacherModal(null)" style="flex:0 0 220px;">
+        <div class="ig-speech" style="border-style:dashed;color:var(--primary);display:flex;align-items:center;justify-content:center;text-align:center;">
+          まだAI先生がいません。<br>タップして自分好みの先生を作成しよう！
+        </div>
+        <div class="ig-avatar" style="border-style:dashed;">＋</div>
+        <div class="ig-name">AI先生を作成</div>
+        <div class="ig-subj" style="color:var(--muted);">名前・画像・口調を自由設定</div>
+      </div>
+    `;
+  } else {
+    row.innerHTML = state.teachers.map(tc => {
+      const col = subjColor(tc.subj);
+      const { text, hasAlert } = buildComprehensiveTeacherMessage(tc);
+      return `
+        <div class="ig-teacher-node" onclick="openTeacherChatModal('${tc.id}')">
+          <div class="ig-speech ${hasAlert ? 'alert' : ''}">${text}</div>
+          <div class="ig-avatar" style="border-color:${col};color:${col};">${tc.img ? `<img src="${tc.img}">` : tc.name.slice(0, 2)}</div>
+          <div class="ig-name">${tc.name}</div>
+          <div class="ig-subj" style="color:${col};">${SUBJ_ICONS[tc.subj] || ''} ${tc.subj}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const today = todayStr(0);
+  const todayMin = state.studyLogs.filter(l => l.date === today).reduce((s, x) => s + Number(x.min), 0);
+
+  const studyCount = state.todayStudyCount || 0;
+  document.getElementById('stepBadge-study').textContent = studyCount > 0 ? '進行中' : '未着手';
+  document.getElementById('stepStat-study').textContent = `${studyCount}問 言語化`;
+  document.getElementById('stepBar-study').style.width = Math.min(100, studyCount * 50) + '%';
+  document.getElementById('stepCard-study').classList.toggle('done', studyCount >= 2);
+
+  const totalT = state.tasks.length + (state.memoFolderItems.length > 0 ? 1 : 0);
+  const doneT = state.tasks.filter(t => state.completedTaskIds.includes(t.id)).length;
+  const remainT = totalT - doneT;
+  const revPct = totalT ? Math.round((doneT / totalT) * 100) : 100;
+  document.getElementById('stepBadge-review').textContent = `残り ${remainT}件`;
+  document.getElementById('stepStat-review').textContent = `${doneT} / ${totalT} 完了`;
+  document.getElementById('stepBar-review').style.width = revPct + '%';
+  document.getElementById('stepCard-review').classList.toggle('done', totalT > 0 && remainT === 0);
+
+  document.getElementById('stepBadge-record').textContent = todayMin > 0 ? '記録済' : '未記録';
+  document.getElementById('stepStat-record').textContent = `今日 ${todayMin}分`;
+  document.getElementById('stepBar-record').style.width = Math.min(100, Math.round((todayMin / 120) * 100)) + '%';
+  document.getElementById('stepCard-record').classList.toggle('done', todayMin > 0);
+}
+
+function buildComprehensiveTeacherMessage(tc) {
+  const unstarredNotes = state.notes.filter(n => n.subj === tc.subj && !n.star);
+  const starredNotes = state.notes.filter(n => n.subj === tc.subj && n.star);
+  const pendingQuizzes = state.tasks.filter(t => t.type === 'ai' && t.subj === tc.subj && !state.completedTaskIds.includes(t.id));
+  const pendingMemos = state.memoFolderItems.filter(m => m.subj === tc.subj);
+
+  const reviewParts = [];
+  if (unstarredNotes.length > 0) reviewParts.push(`『${unstarredNotes[0].title}』の言語化`);
+  if (pendingMemos.length > 0) reviewParts.push(`暗記フォルダの「${pendingMemos.map(m => m.term).slice(0,2).join('・')}」など${pendingMemos.length}件`);
+  if (pendingQuizzes.length > 0 && reviewParts.length === 0) reviewParts.push(`確認クイズ${pendingQuizzes.length}件`);
+
+  const encourage = starredNotes.length > 0
+    ? `「${starredNotes[0].unit}」はしっかり定着してきてるから自信もって！`
+    : `毎日コツコツ積み上げてるのちゃんと見てるよ！`;
+
+  if (reviewParts.length > 0) {
+    return {
+      hasAlert: true,
+      text: `要復習の【${reviewParts.join(' と ')}】が残ってるよ！今日中に片付けよう。${encourage}（口調:${tc.tone}）`
+    };
+  }
+  return {
+    hasAlert: false,
+    text: `${tc.subj}の要復習タスクは今すべてクリア済み！素晴らしいペースだね。${encourage}`
+  };
+}
+
+/* ==================== SUBJECT COLOR CUSTOMIZER ==================== */
+function openSubjectColorModal() {
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <h3 style="margin:0;">🎨 教科ごとの色割り当て（重複なし・自由設定）</h3>
+      <button onclick="resetDefaultColors()" class="pill-btn">初期7色に戻す</button>
+    </div>
+    <p style="font-size:0.76rem;color:var(--muted);margin-top:0;">
+      各教科のパレットまたは右端のカラーピッカーから好きな色を割り当てられます（他教科と色が被らないよう自動保護されます）。
+    </p>
+    <div style="display:grid;gap:8px;margin-bottom:14px;">
+      ${SUBJECTS.map(s => {
+        const curHex = subjColor(s).toLowerCase();
+        const usedByOthers = new Set(SUBJECTS.filter(x => x !== s).map(x => subjColor(x).toLowerCase()));
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:8px 11px;border-radius:11px;border:1px solid ${curHex};border-left:5px solid ${curHex};gap:8px;flex-wrap:wrap;">
+            <strong style="color:${curHex};min-width:68px;">${SUBJ_ICONS[s]} ${s}</strong>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              ${DISTINCT_PALETTE.map(p => {
+                const hex = p.hex.toLowerCase();
+                const isSelected = curHex === hex;
+                const isTaken = usedByOthers.has(hex);
+                return `
+                  <button onclick="setSubjColor('${s}','${p.hex}')"
+                          title="${isTaken ? '他教科で使用中（タップで入れ替え）' : p.name}"
+                          style="width:24px;height:24px;border-radius:50%;background:${p.hex};position:relative;opacity:${isTaken ? '0.35' : '1'};border:${isSelected ? '3px solid #fff' : '1px solid rgba(255,255,255,0.2)'};">
+                    ${isSelected ? '✓' : ''}
+                  </button>
+                `;
+              }).join('')}
+              <label title="好きな色を自由作成" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);cursor:pointer;font-size:0.72rem;">
+                🌈
+                <input type="color" value="${curHex}" onchange="setSubjColor('${s}', this.value)" style="opacity:0;width:0;height:0;position:absolute;">
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <button onclick="closeModal();renderHome();renderLibrary();" style="width:100%;background:var(--primary);color:#07101d;padding:10px;">完了して全画面に反映</button>
+  `);
+
+  window.setSubjColor = (s, newHex) => {
+    const norm = newHex.toLowerCase();
+    const oldHex = state.subjectColors[s];
+    const conflictSubj = SUBJECTS.find(x => x !== s && subjColor(x).toLowerCase() === norm);
+    if (conflictSubj) state.subjectColors[conflictSubj] = oldHex;
+    state.subjectColors[s] = newHex;
+    saveState();
+    openSubjectColorModal();
+  };
+
+  window.resetDefaultColors = () => {
+    state.subjectColors = { ...DEFAULT_SUBJECT_COLORS };
+    saveState();
+    openSubjectColorModal();
+  };
+}
+
+/* ==================== WEEKLY TARGET TIME MODAL ==================== */
+function openWeeklyTargetModal() {
+  window._tempWeekMin = state.weeklyTargetMin || 1200;
+  openModal(`
+    <h3 style="margin-top:0;">🎯 週間目標勉強時間の設定</h3>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">
+      1週間の目標勉強時間を設定すると、ホーム画面で「今週の残り必要時間」を自動カウントします。
+    </p>
+    <div style="background:var(--bg);border:1px solid var(--primary);border-radius:14px;padding:14px;text-align:center;margin-bottom:12px;">
+      <div style="font-size:0.76rem;color:var(--muted);">現在の週間目標</div>
+      <div id="wkModalDisp" style="font-size:1.7rem;font-weight:900;color:var(--primary);margin:4px 0;">
+        ${Math.floor(window._tempWeekMin/60)}時間 ${window._tempWeekMin%60}分（${window._tempWeekMin}分）
+      </div>
+      <input type="range" min="300" max="3600" step="30" value="${window._tempWeekMin}" style="width:100%;accent-color:var(--primary);margin-top:8px;"
+             oninput="updateWeekTargetSlider(Number(this.value))">
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:6px;margin-bottom:14px;">
+      <button onclick="updateWeekTargetSlider(900)" class="pill-btn" style="padding:7px;">15時間 (900分)</button>
+      <button onclick="updateWeekTargetSlider(1200)" class="pill-btn" style="padding:7px;">20時間 (1200分)</button>
+      <button onclick="updateWeekTargetSlider(1500)" class="pill-btn" style="padding:7px;">25時間 (1500分)</button>
+      <button onclick="updateWeekTargetSlider(2100)" class="pill-btn" style="padding:7px;">35時間 (2100分)</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
+      <button onclick="saveWeeklyTarget()" style="background:var(--green);color:#07101d;padding:10px;">目標時間を保存</button>
+    </div>
+  `);
+
+  window.updateWeekTargetSlider = (val) => {
+    window._tempWeekMin = val;
+    document.getElementById('wkModalDisp').textContent = `${Math.floor(val/60)}時間 ${val%60}分（${val}分）`;
+  };
+  window.saveWeeklyTarget = () => {
+    state.weeklyTargetMin = window._tempWeekMin;
+    saveState(); closeModal(); renderHome();
+    playCheckSuccessAnim('週間目標時間を更新しました！');
+  };
+}
+
+/* ==================== AI TEACHER CUSTOMIZER ==================== */
+function openTeacherModal(id) {
+  const isNew = !id;
+  const tc = isNew
+    ? { id: '', name: '', subj: '数学', img: '', tone: '論理的で優しく励ましてくれる口調' }
+    : state.teachers.find(t => t.id === id);
+
+  openModal(`
+    <h3 style="margin-top:0;">${isNew ? '＋ 自分のAI先生を作成' : `⚙️ ${tc.name} の編集`}</h3>
+    <p style="font-size:0.76rem;color:var(--muted);margin-top:0;">※メッセージはAI先生があなたの学習状況・要復習履歴を分析して自動で送ってきます。</p>
+    <div style="display:grid;gap:10px;margin-bottom:12px;">
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:0.74rem;color:var(--muted);">先生の名前（自由）</label>
+          <input type="text" id="tcNameIn" value="${tc.name}" placeholder="例：〇〇先生 / 先輩コーチ">
+        </div>
+        <div>
+          <label style="font-size:0.74rem;color:var(--muted);">担当教科</label>
+          <select id="tcSubjIn">${SUBJECTS.map(s => `<option value="${s}" ${s===tc.subj?'selected':''}>${s}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">アイコン画像（端末から選択・任意）</label>
+        <input type="file" id="tcImgFile" accept="image/*" style="margin-top:4px;">
+      </div>
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">性格・口調ルール</label>
+        <input type="text" id="tcToneIn" value="${tc.tone}" placeholder="例：関西弁でツッコミ多め / 厳しくも愛があるコーチ風">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:${isNew ? '1fr 1fr' : '1fr 1fr 1fr'};gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">閉じる</button>
+      ${!isNew ? `<button onclick="deleteTeacher('${tc.id}')" style="background:rgba(248,113,113,0.2);color:var(--red);border:1px solid var(--red);padding:10px;">削除</button>` : ''}
+      <button onclick="saveTeacher('${id || ''}')" style="background:var(--primary);color:#07101d;padding:10px;">保存</button>
+    </div>
+  `);
+}
+
+function saveTeacher(id) {
+  const name = document.getElementById('tcNameIn').value.trim();
+  const subj = document.getElementById('tcSubjIn').value;
+  const tone = document.getElementById('tcToneIn').value.trim();
+  const fileEl = document.getElementById('tcImgFile');
+  if (!name) return alert('先生の名前を入力してください。');
+
+  const commit = (imgData) => {
+    if (!id) {
+      state.teachers.push({ id: 'tc_' + Date.now(), name, subj, img: imgData || '', tone });
+    } else {
+      const target = state.teachers.find(t => t.id === id);
+      if (target) {
+        Object.assign(target, { name, subj, tone });
+        if (imgData) target.img = imgData;
+      }
+    }
+    saveState(); closeModal(); renderHome(); renderStudySetup();
+  };
+
+  if (fileEl.files && fileEl.files[0]) {
+    const r = new FileReader();
+    r.onload = e => commit(e.target.result);
+    r.readAsDataURL(fileEl.files[0]);
+  } else {
+    commit(null);
+  }
+}
+
+function deleteTeacher(id) {
+  if (!confirm('このAI先生を削除しますか？')) return;
+  state.teachers = state.teachers.filter(t => t.id !== id);
+  saveState(); closeModal(); renderHome();
+}
+
+function openTeacherChatModal(id) {
+  const tc = state.teachers.find(t => t.id === id);
+  if (!tc) return;
+  const msgObj = buildComprehensiveTeacherMessage(tc);
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="ig-avatar" style="width:48px;height:48px;border-color:${subjColor(tc.subj)};">${tc.img ? `<img src="${tc.img}">` : tc.name.slice(0,2)}</div>
+        <div>
+          <h3 style="margin:0;">${tc.name}（${tc.subj}担当）</h3>
+          <div style="font-size:0.72rem;color:var(--muted);">口調：${tc.tone}</div>
+        </div>
+      </div>
+      <button onclick="openTeacherModal('${tc.id}')" class="pill-btn">⚙️ 編集</button>
+    </div>
+    <div style="background:var(--bg);border-left:3px solid ${subjColor(tc.subj)};padding:11px;border-radius:10px;font-size:0.86rem;margin-bottom:12px;">
+      「${msgObj.text}」
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal();switchView('study');" style="background:var(--primary);color:#07101d;padding:10px;">🖥️ この先生とスタディへ</button>
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">閉じる</button>
+    </div>
+  `);
+}
+
+/* ==================== MEMORIZATION DOJO: SUBJECT HOME + PROGRESS + 4-CHOICE ==================== */
+function getSubjectDojoStats(subj) {
+  const list = [];
+  const targetSubjs = subj === 'ALL' ? SUBJECTS : [subj];
+  targetSubjs.forEach(s => {
+    (state.books[s] || []).forEach(bk => {
+      bk.items.forEach(it => list.push({ subj: s, bookId: bk.id, bookName: bk.name, item: it }));
+    });
+  });
+  const total = list.length;
+  const mastered = list.filter(x => (x.item.wrongCount || 0) === 0 && !state.memoFolderItems.some(m => m.itemId === x.item.id)).length;
+  const pct = total > 0 ? Math.round((mastered / total) * 100) : 100;
+  return { list, total, mastered, pct };
+}
+
+function openMemorizationDojoHome() {
+  const allStat = getSubjectDojoStats('ALL');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div>
+        <h3 style="margin:0;">🥋 暗記道場ホーム（教科を選択）</h3>
+        <div style="font-size:0.74rem;color:var(--muted);">教科を絞って集中トレーニング！4択クイズ形式・忘却曲線モードも切替可能</div>
+      </div>
+      <button onclick="closeModal();renderHome();" class="pill-btn">閉じる</button>
+    </div>
+
+    <!-- Subject Buttons Grid -->
+    <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;margin-bottom:14px;">
+      <button onclick="startMemorizationDojo('ALL')" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#07101d;padding:11px 6px;border-radius:12px;font-size:0.84rem;display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <span style="font-size:1.15rem;">🔥</span>
+        <strong>全教科ミックス</strong>
+        <span style="font-size:0.68rem;opacity:0.85;">${allStat.total}項目</span>
+      </button>
+      ${SUBJECTS.map(s => {
+        const col = subjColor(s);
+        const st = getSubjectDojoStats(s);
+        return `
+          <button onclick="startMemorizationDojo('${s}')" style="background:${col}1c;color:${col};border:1.5px solid ${col};padding:11px 6px;border-radius:12px;font-size:0.84rem;display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <span style="font-size:1.15rem;">${SUBJ_ICONS[s]}</span>
+            <strong>${s}道場</strong>
+            <span style="font-size:0.68rem;color:var(--text);">${st.total}項目</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    <!-- Subject Mastery Progress Bars -->
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:13px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:0.88rem;color:var(--amber);">📈 教科別の暗記達成度（定着率）</strong>
+        <span style="font-size:0.78rem;font-weight:800;color:var(--green);">総合 ${allStat.pct}%（${allStat.mastered} / ${allStat.total}語）</span>
+      </div>
+      <div style="display:grid;gap:8px;">
+        ${SUBJECTS.map(s => {
+          const col = subjColor(s);
+          const st = getSubjectDojoStats(s);
+          return `
+            <div onclick="startMemorizationDojo('${s}')" style="cursor:pointer;">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:3px;">
+                <strong style="color:${col};">${SUBJ_ICONS[s]} ${s}</strong>
+                <span><strong>${st.pct}%</strong> <span style="color:var(--muted);">（${st.mastered} / ${st.total}定着）</span></span>
+              </div>
+              <div class="bar-bg" style="height:7px;margin-bottom:0;">
+                <div class="bar-fg" style="width:${st.pct}%;background:${col};"></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `, true);
+}
+
+function startMemorizationDojo(filterSubj = 'ALL') {
+  const { list: allItems } = getSubjectDojoStats(filterSubj);
+  // Global pool for generating plausible 4-choice distractors
+  const globalPool = getSubjectDojoStats('ALL').list;
+
+  let queue = buildDojoQueue(allItems, state.forgettingMode);
+  let idx = 0;
+
+  function buildDojoQueue(pool, isForgetting) {
+    if (!isForgetting) return [...pool];
+    const today = todayStr(0);
+    const due = pool.filter(x => (x.item.wrongCount || 0) > 0 || (x.item.nextReview || today) <= today);
+    const others = pool.filter(x => !due.includes(x));
+    return [...due, ...others.slice(0, 3)];
+  }
+
+  function make4Choices(targetEntry) {
+    const sameSubjPool = globalPool.filter(x => x.subj === targetEntry.subj && x.item.id !== targetEntry.item.id);
+    const fallbackPool = globalPool.filter(x => x.item.id !== targetEntry.item.id);
+    const source = sameSubjPool.length >= 3 ? sameSubjPool : fallbackPool;
+    const shuffled = [...source].sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.item.meaning);
+    const options = [targetEntry.item.meaning, ...shuffled];
+    // Pad if fewer than 4 items exist
+    while (options.length < 4) options.push(`（該当なし・別定義 ${options.length}）`);
+    return options.sort(() => Math.random() - 0.5);
+  }
+
+  function renderDojo() {
+    const scopeLabel = filterSubj === 'ALL' ? '全教科ミックス' : `${filterSubj}道場`;
+    if (queue.length === 0 || idx >= queue.length) {
+      openModal(`
+        <h3 style="margin-top:0;">🥋 ${scopeLabel} 完走！</h3>
+        <p style="color:var(--green);font-weight:800;">🎉 「${scopeLabel}」の今日の暗記メニューをすべてクリアしました！AI先生にも報告済みです。</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button onclick="openMemorizationDojoHome()" style="background:var(--amber);color:#07101d;padding:10px;">🥋 道場ホーム（他教科へ）</button>
+          <button onclick="closeModal();renderHome();" style="background:var(--primary);color:#07101d;padding:10px;">ホームへ戻る</button>
+        </div>
+      `);
+      return;
+    }
+
+    const cur = queue[idx];
+    const col = subjColor(cur.subj);
+    const hasSafeEn = cur.subj === '英語' && isSafeEnglishAudio(cur.item.enAudio);
+    const choices = state.dojo4ChoiceMode ? make4Choices(cur) : [];
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:1rem;">🥋 ${scopeLabel}</strong>
+          <span class="tag" style="border-color:${col};color:${col};margin-left:5px;">${SUBJ_ICONS[cur.subj]} ${cur.subj} ｜ ${cur.bookName}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button onclick="toggleDojo4Choice()" style="background:${state.dojo4ChoiceMode ? 'var(--primary)' : 'var(--surface-2)'};color:${state.dojo4ChoiceMode ? '#07101d' : 'var(--muted)'};padding:5px 9px;font-size:0.72rem;">
+            🔘 4択クイズ形式：${state.dojo4ChoiceMode ? 'ON' : 'OFF'}
+          </button>
+          <button onclick="toggleForgettingMode()" style="background:${state.forgettingMode ? 'var(--amber)' : 'var(--surface-2)'};color:${state.forgettingMode ? '#07101d' : 'var(--muted)'};padding:5px 9px;font-size:0.72rem;">
+            📈 忘却曲線：${state.forgettingMode ? 'ON' : 'OFF'}
+          </button>
+          <button onclick="openMemorizationDojoHome()" class="pill-btn">◀ 教科選択</button>
+        </div>
+      </div>
+
+      <div style="margin:18px 0;text-align:center;">
+        <div style="font-size:0.76rem;color:var(--muted);margin-bottom:6px;">
+          残り ${queue.length - idx}問 ${state.forgettingMode ? '（間違えた問題は残り続け、忘却曲線に合わせて再出題）' : '（通常モード）'}
+        </div>
+        <div style="font-size:1.8rem;font-weight:900;color:${col};margin-bottom:10px;">${cur.item.term}</div>
+        ${hasSafeEn ? `<button onclick="speakSafeEnglish('${cur.item.enAudio.replace(/'/g,"\\'")}')" class="pill-btn">🔊 ネイティブ発音</button>` : ''}
+
+        ${state.dojo4ChoiceMode ? `
+          <div class="choice-grid" id="dojo4Grid">
+            ${choices.map((ch, i) => `
+              <button class="choice-btn" onclick="pickDojo4Choice(this, ${ch === cur.item.meaning})">
+                <strong style="color:var(--primary);">${['A','B','C','D'][i]}.</strong>
+                <span>${ch}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="dojo4Feedback" style="display:none;margin-top:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px;text-align:left;"></div>
+        ` : `
+          <div id="dojoAnsArea" style="display:none;margin-top:16px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;">
+            <div style="font-size:1.05rem;font-weight:800;color:var(--green);margin-bottom:5px;">${cur.item.meaning}</div>
+            <div style="font-size:0.84rem;color:#cbd5e1;">${cur.item.detail}</div>
+          </div>
+        `}
+      </div>
+
+      ${state.dojo4ChoiceMode ? `
+        <div id="dojo4NextWrap" style="display:none;">
+          <button id="dojo4NextBtn" style="width:100%;background:var(--primary);color:#07101d;padding:11px;">次の問題へ →</button>
+        </div>
+      ` : `
+        <div>
+          <button onclick="document.getElementById('dojoAnsArea').style.display='block'" style="width:100%;background:var(--surface-2);color:var(--text);padding:11px;margin-bottom:9px;">答えを表示する</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button onclick="answerDojo(false)" style="background:rgba(248,113,113,0.2);color:var(--red);border:1px solid var(--red);padding:12px;">❌ わからなかった（残す＆要復習へ）</button>
+            <button onclick="answerDojo(true)" style="background:var(--green);color:#07101d;padding:12px;">⭕ 覚えた！（AI先生に報告）</button>
+          </div>
+        </div>
+      `}
+    `, true);
+  }
+
+  window.pickDojo4Choice = (btnEl, isCorrect) => {
+    const cur = queue[idx];
+    const allBtns = document.querySelectorAll('#dojo4Grid .choice-btn');
+    allBtns.forEach(b => b.disabled = true);
+    if (isCorrect) {
+      btnEl.classList.add('correct');
+    } else {
+      btnEl.classList.add('wrong');
+      allBtns.forEach(b => { if (b.textContent.includes(cur.item.meaning)) b.classList.add('correct'); });
+    }
+    const fb = document.getElementById('dojo4Feedback');
+    fb.style.display = 'block';
+    fb.innerHTML = `<strong style="color:${isCorrect ? 'var(--green)' : 'var(--red)'};">${isCorrect ? '⭕ 正解！定着として記録しました' : '❌ 不正解…要復習フォルダに残します'}</strong><div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">${cur.item.detail}</div>`;
+    const nextWrap = document.getElementById('dojo4NextWrap');
+    nextWrap.style.display = 'block';
+    document.getElementById('dojo4NextBtn').onclick = () => answerDojo(isCorrect);
+  };
+
+  window.toggleDojo4Choice = () => {
+    state.dojo4ChoiceMode = !state.dojo4ChoiceMode;
+    saveState(); renderDojo();
+  };
+
+  window.toggleForgettingMode = () => {
+    state.forgettingMode = !state.forgettingMode;
+    queue = buildDojoQueue(allItems, state.forgettingMode);
+    idx = 0;
+    saveState(); renderDojo();
+  };
+
+  window.answerDojo = (ok) => {
+    const cur = queue[idx];
+    if (ok) {
+      cur.item.wrongCount = 0;
+      cur.item.nextReview = todayStr(4);
+      state.memoFolderItems = state.memoFolderItems.filter(m => m.itemId !== cur.item.id);
+      idx++;
+    } else {
+      cur.item.wrongCount = (cur.item.wrongCount || 0) + 1;
+      cur.item.nextReview = todayStr(0);
+      if (!state.memoFolderItems.some(m => m.itemId === cur.item.id)) {
+        state.memoFolderItems.push({ id: 'mf_' + Date.now(), subj: cur.subj, bookId: cur.bookId, itemId: cur.item.id, term: cur.item.term, reason: '暗記道場で未定着' });
+        state.unreadBadges.tasks = true;
+      }
+      if (state.forgettingMode) queue.push(cur);
+      idx++;
+    }
+    saveState(); renderDojo();
+  };
+
+  renderDojo();
+}
+
+/* ==================== CURRENT STATUS MODAL ==================== */
+function openCurrentStatusModal() {
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">📊 現状確認レポート（AI先生分析 ＆ 根拠ノート）</h3>
+      <button onclick="closeModal()" class="pill-btn">閉じる</button>
+    </div>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">各教科のAI先生が記録した「できていること／できていないこと」と、その判断根拠となったノートです。</p>
+    <div style="display:grid;gap:12px;">
+      ${SUBJECTS.map(s => {
+        const col = subjColor(s);
+        const tc = state.teachers.find(t => t.subj === s);
+        const goodNotes = state.notes.filter(n => n.subj === s && n.star);
+        const weakNotes = state.notes.filter(n => n.subj === s && !n.star);
+        const weakMemos = state.memoFolderItems.filter(m => m.subj === s);
+        if (goodNotes.length === 0 && weakNotes.length === 0 && weakMemos.length === 0 && !tc) return '';
+
+        return `
+          <div style="background:var(--bg);border:1px solid ${col};border-left:5px solid ${col};border-radius:12px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="color:${col};font-size:0.95rem;">${SUBJ_ICONS[s]} ${s} ${tc ? `（担当：${tc.name}）` : ''}</strong>
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <div style="font-size:0.78rem;font-weight:800;color:var(--green);">⭕ できていること・定着済み</div>
+              ${goodNotes.length > 0 ? goodNotes.map(n => `
+                <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface);padding:7px 10px;border-radius:8px;margin-top:4px;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:0.8rem;">『${n.title}』の論理展開を習得済み</span>
+                  <button onclick="jumpToNoteFromStatus('${n.id}')" style="background:rgba(52,211,153,0.16);color:var(--green);padding:4px 9px;font-size:0.72rem;">📎 根拠ノートを見る</button>
+                </div>
+              `).join('') : `<div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">まだ⭐︎獲得ノートがありません。スタディで言語化を進めよう！</div>`}
+            </div>
+
+            <div>
+              <div style="font-size:0.78rem;font-weight:800;color:var(--red);">⚠️ これができていない・要対策</div>
+              ${weakNotes.map(n => `
+                <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.35);padding:7px 10px;border-radius:8px;margin-top:4px;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:0.8rem;">『${n.title}』でつまずき中（⭐︎消失）</span>
+                  <div style="display:flex;gap:5px;">
+                    <button onclick="jumpToNoteFromStatus('${n.id}')" style="background:var(--surface-2);color:var(--amber);padding:4px 8px;font-size:0.72rem;">📎 ノート確認</button>
+                    <button onclick="closeModal();runAiDialogueNoteQuiz('${n.id}');" style="background:var(--primary);color:#07101d;padding:4px 8px;font-size:0.72rem;">💬 AI先生と再対話</button>
+                  </div>
+                </div>
+              `).join('')}
+              ${weakMemos.length > 0 ? `
+                <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(251,191,36,0.08);padding:7px 10px;border-radius:8px;margin-top:4px;">
+                  <span style="font-size:0.8rem;">暗記未定着：${weakMemos.map(m => m.term).join('・')}</span>
+                  <button onclick="closeModal();startMemorizationDojo('${s}');" style="background:var(--amber);color:#07101d;padding:4px 9px;font-size:0.72rem;">🥋 ${s}道場で復習</button>
+                </div>
+              ` : ''}
+              ${(weakNotes.length === 0 && weakMemos.length === 0) ? `<div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">現在大きな未定着項目はありません！</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `, true);
+
+  window.jumpToNoteFromStatus = (noteId) => {
+    const n = state.notes.find(x => x.id === noteId);
+    if (!n) return;
+    closeModal();
+    curLibSubj = n.subj;
+    switchLibMode('note');
+    switchView('library');
+  };
+}
+
+/* ==================== 2. STUDY ==================== */
+function renderStudySetup() {
+  const subjSel = document.getElementById('studySubjSelect');
+  if (!subjSel.innerHTML) subjSel.innerHTML = SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+  refreshStudyTeacher();
+}
+
+function refreshStudyTeacher() {
+  const subj = document.getElementById('studySubjSelect').value;
+  const tcSel = document.getElementById('studyTeacherSelect');
+  const matching = state.teachers.filter(t => t.subj === subj);
+  const list = matching.length ? matching : state.teachers;
+  tcSel.innerHTML = list.length === 0
+    ? `<option value="default">AIチューター（未設定）</option>`
+    : list.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+}
+
+function getActiveStudyTeacher() {
+  const id = document.getElementById('studyTeacherSelect').value;
+  return state.teachers.find(t => t.id === id) || { name: 'AIチューター', tone: '論理的・対話型' };
+}
+
+function uploadStudyProblem(e) {
+  const f = e.target.files[0]; if (!f) return;
+  if (!f.type.startsWith('image/')) {
+    alert('画像ファイルを選択してください。');
+    e.target.value = '';
+    return;
+  }
+  const subj = document.getElementById('studySubjSelect').value;
+  const tc = getActiveStudyTeacher();
+  const r = new FileReader();
+  r.onload = ev => {
+    const dataUrl = ev.target.result;
+    const separator = dataUrl.indexOf(',');
+    studyProblemImage = { mimeType: f.type, data: dataUrl.slice(separator + 1) };
+    studyConversation = [];
+    const prev = document.getElementById('studyUploadedPreview');
+    prev.style.display = 'block';
+    prev.innerHTML = `<div style="margin-bottom:6px;">📷 質問画像：<strong>${escapeHtml(f.name)}</strong></div><img src="${dataUrl}" style="max-height:130px;border-radius:8px;">`;
+    studyDraft = { subj, unit: `${subj}・演習単元`, cat: '言語化ノート', title: f.name.replace(/\.[^/.]+$/, ''), userExplanation: '' };
+    startSocraticDialogue(tc, subj, 'アップロードされた問題');
+  };
+  r.onerror = () => alert('画像ファイルを読み込めませんでした。');
+  r.readAsDataURL(f);
+}
+
+function loadSampleStudy() {
+  document.getElementById('studySubjSelect').value = '数学';
+  refreshStudyTeacher();
+  const tc = getActiveStudyTeacher();
+  studyDraft = { subj: '数学', unit: '式と曲線', cat: '二次曲線・接線処理', title: '双曲線と円の共通接線', userExplanation: '' };
+  studyProblemImage = null;
+  studyConversation = [];
+  const prev = document.getElementById('studyUploadedPreview');
+  prev.style.display = 'block';
+  prev.innerHTML = `📝 質問問題：<strong>双曲線 x²/4 - y²/5 = 1 と円 x² + y² = 1 の共通接線の方程式を求めよ。</strong>`;
+  startSocraticDialogue(tc, '数学', '双曲線 x²/4 - y²/5 = 1 と円 x² + y² = 1 の共通接線の方程式を求める問題');
+}
+
+async function startSocraticDialogue(tc, subj, topic) {
+  const box = document.getElementById('studyChatBox');
+  box.innerHTML = '';
+  const prompt = `問題の内容: ${topic}\nまず問題を把握し、答えや解法をすぐに明かさず、最初の一手を考えさせるソクラテス式の質問を一つだけしてください。`;
+  const parts = [{ text: prompt }];
+  if (studyProblemImage) parts.push({ inlineData: studyProblemImage });
+  studyConversation.push({ role: 'user', parts });
+  studyRequestInFlight = true;
+  appendChatMessage(box, `${tc.name}（${subj}・${tc.tone}）`, '問題を確認しています…');
+  try {
+    const reply = await callGemini(studyConversation, `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。担当教科と口調ルール: ${tc.tone}。この口調を守り、学習者に答えをすぐ教えず、問題の条件を踏まえて最初の一手を自分で考えられるようソクラテス式に質問してください。`);
+    studyConversation.push({ role: 'model', parts: [{ text: reply }] });
+    box.lastElementChild.remove();
+    appendChatMessage(box, tc.name, reply);
+  } catch (error) {
+    box.lastElementChild.remove();
+    appendChatMessage(box, tc.name, error.message);
+  } finally {
+    studyRequestInFlight = false;
+  }
+}
+
+async function sendStudyTurn() {
+  const inp = document.getElementById('studyUserInput');
+  const txt = inp.value.trim(); if (!txt || studyRequestInFlight) return;
+  const box = document.getElementById('studyChatBox');
+  appendChatMessage(box, '', txt);
+  inp.value = '';
+
+  const tc = getActiveStudyTeacher();
+  const subj = document.getElementById('studySubjSelect').value;
+  if (!studyDraft) studyDraft = { subj, unit: `${subj}単元`, cat: '思考言語化', title: txt.slice(0, 14), userExplanation: '' };
+  studyDraft.userExplanation += (studyDraft.userExplanation ? ' / ' : '') + txt;
+  studyConversation.push({ role: 'user', parts: [{ text: txt }] });
+  studyRequestInFlight = true;
+  try {
+    const reply = await callGemini(studyConversation, `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。担当教科と口調ルール: ${tc.tone}。学習者の説明に対し、答えを先回りして教えず、理解を促す質問や短い助言をしてください。十分に理解できた場合のみ理解できたことを伝え、ノート保存を案内してください。`);
+    studyConversation.push({ role: 'model', parts: [{ text: reply }] });
+    appendChatMessage(box, tc.name, reply);
+  } catch (error) {
+    appendChatMessage(box, tc.name, error.message);
+  } finally {
+    studyRequestInFlight = false;
+  }
+}
+
+function openSaveNoteDialog() {
+  if (!studyDraft) return alert('先に問題を選んでAI先生とやり取りを行ってください。');
+  openModal(`
+    <h3 style="margin-top:0;">⭐ ライブラリの「ノート」へ登録</h3>
+    <div style="display:grid;gap:10px;margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">単元名</label>
+        <input type="text" id="svNoteUnit" value="${studyDraft.unit}">
+      </div>
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">カテゴリ（例：長文 / 英作文 / 二次曲線）</label>
+        <input type="text" id="svNoteCat" value="${studyDraft.cat}">
+      </div>
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">問題のタイトル</label>
+        <input type="text" id="svNoteTitle" value="${studyDraft.title}">
+      </div>
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">理屈・導出過程（[[用語名]] でブック解説と自動リンク）</label>
+        <textarea id="svNoteBody" rows="3">${studyDraft.userExplanation || '公式の導出と処理手順を言語化。'}</textarea>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
+      <button onclick="confirmSaveNote()" style="background:var(--green);color:#07101d;padding:10px;">⭐ 保存する</button>
+    </div>
+  `);
+
+  window.confirmSaveNote = () => {
+    state.notes.unshift({
+      id: 'nt_' + Date.now(),
+      subj: studyDraft.subj,
+      unit: document.getElementById('svNoteUnit').value.trim() || '一般単元',
+      cat: document.getElementById('svNoteCat').value.trim() || '重要理屈',
+      title: document.getElementById('svNoteTitle').value.trim() || '言語化ノート',
+      date: todayStr(0),
+      star: true,
+      body: document.getElementById('svNoteBody').value.trim(),
+      quizQ: `【確認】${document.getElementById('svNoteTitle').value.trim()} の処理の根拠を自分の言葉で説明せよ。`,
+      quizA: document.getElementById('svNoteBody').value.trim()
+    });
+    state.todayStudyCount = (state.todayStudyCount || 0) + 1;
+    saveState(); closeModal();
+    curLibSubj = studyDraft.subj;
+    switchLibMode('note');
+    switchView('library');
+  };
+}
+
+/* ==================== 3. LIBRARY ==================== */
+function switchLibMode(mode) {
+  curLibMode = mode;
+  ['book', 'note', 'quiz'].forEach(m => {
+    document.getElementById('libMode-' + m).classList.toggle('active', m === mode);
+    document.getElementById('libArea-' + m).style.display = (m === mode) ? 'block' : 'none';
+  });
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const totalBooks = Object.values(state.books).reduce((s, arr) => s + arr.length, 0);
+  document.getElementById('visCount-book').textContent = `${totalBooks}冊収録`;
+  document.getElementById('visCount-note').textContent = `${state.notes.length}枚収録`;
+  document.getElementById('visCount-quiz').textContent = `${state.checkQuizzes.length}件待機`;
+
+  document.getElementById('libSubjectTabs').innerHTML = SUBJECTS.map(s => {
+    const col = subjColor(s);
+    const active = curLibSubj === s;
+    return `<button class="tab ${active ? 'active' : ''}" style="${active ? `background:${col};border-color:${col};color:#07101d;` : `border-color:${col};color:${col};`}" onclick="selectLibSubj('${s}')">${SUBJ_ICONS[s]} ${s}</button>`;
+  }).join('');
+
+  if (curLibMode === 'book') renderLibBooks();
+  if (curLibMode === 'note') renderLibNotes();
+  if (curLibMode === 'quiz') renderLibQuizList();
+}
+
+function selectLibSubj(s) {
+  curLibSubj = s;
+  const list = state.books[s] || [];
+  curBookId = list[0] ? list[0].id : '';
+  renderLibrary();
+}
+
+function isSafeEnglishAudio(str) {
+  if (!str || typeof str !== 'string') return false;
+  const trimmed = str.trim();
+  if (!trimmed) return false;
+  if (/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/.test(trimmed)) return false;
+  return /[A-Za-z]/.test(trimmed);
+}
+
+function speakSafeEnglish(text) {
+  if (!isSafeEnglishAudio(text)) return;
+  if (!('speechSynthesis' in window)) return alert('音声読み上げ非対応のブラウザです。');
+  speechSynthesis.cancel();
+  const uttr = new SpeechSynthesisUtterance(text);
+  uttr.lang = 'en-US';
+  uttr.rate = 0.92;
+  speechSynthesis.speak(uttr);
+}
+
+function renderLibBooks(highlightTerm = null) {
+  const list = state.books[curLibSubj] || [];
+  if (!list.find(b => b.id === curBookId) && list[0]) curBookId = list[0].id;
+  const col = subjColor(curLibSubj);
+
+  document.getElementById('bookSubTabs').innerHTML = list.map(b =>
+    `<button class="tab ${curBookId === b.id ? 'active' : ''}" style="${curBookId === b.id ? `background:${col};border-color:${col};color:#07101d;` : ''}" onclick="curBookId='${b.id}';renderLibBooks();">${b.name}</button>`
+  ).join('');
+
+  const book = list.find(b => b.id === curBookId);
+  const container = document.getElementById('bookItemsList');
+  if (!book) { container.innerHTML = '<p style="color:var(--muted);">ブックがありません。</p>'; return; }
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:0.9rem;color:${col};">📖 ${book.name}（${book.items.length}項目）</strong>
+      <button onclick="openAddBookItemModal('${book.id}')" style="background:var(--surface-2);color:var(--primary);border:1px solid var(--border);padding:4px 10px;font-size:0.74rem;">＋ 項目を追加</button>
+    </div>
+    ${book.items.map(it => {
+      const canSpeak = curLibSubj === '英語' && isSafeEnglishAudio(it.enAudio);
+      return `
+        <div class="card" style="padding:11px;margin-bottom:8px;border-left:4px solid ${col};${highlightTerm === it.term ? 'border:2px solid var(--amber);' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:1rem;color:${col};">${it.term}</strong>
+            ${canSpeak ? `<button onclick="speakSafeEnglish('${it.enAudio.replace(/'/g,"\\'")}')" style="background:rgba(56,189,248,0.16);color:#bae6fd;padding:4px 10px;font-size:0.75rem;">🔊 英語音声を聞く</button>` : ''}
+          </div>
+          <div style="font-weight:700;font-size:0.88rem;margin:4px 0;">${it.meaning}</div>
+          <div style="font-size:0.8rem;color:var(--muted);">${it.detail}</div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function openAddBookModal() {
+  openModal(`
+    <h3 style="margin-top:0;">＋ AI先生と相談して新しいブックを作成</h3>
+    <div style="display:grid;gap:10px;margin-bottom:12px;">
+      <input type="text" value="${curLibSubj}" disabled>
+      <input type="text" id="newBookTitleIn" placeholder="新しいブック名（例：共通テスト直前・弱点イディオム帳）">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
+      <button onclick="createNewBook()" style="background:var(--primary);color:#07101d;padding:10px;">作成する</button>
+    </div>
+  `);
+  window.createNewBook = () => {
+    const name = document.getElementById('newBookTitleIn').value.trim();
+    if (!name) return;
+    const id = 'bk_' + Date.now();
+    state.books[curLibSubj].push({ id, name, items: [] });
+    curBookId = id;
+    saveState(); closeModal(); renderLibrary();
+  };
+}
+
+function openAddBookItemModal(bookId) {
+  openModal(`
+    <h3 style="margin-top:0;">＋ ブックに知識項目を追加</h3>
+    <div style="display:grid;gap:10px;margin-bottom:12px;">
+      <input type="text" id="biTerm" placeholder="単語・公式・文法名">
+      ${curLibSubj === '英語' ? `<input type="text" id="biEnAudio" placeholder="英語発音用の英文・英単語のみ（日本語不可・空欄可）">` : ''}
+      <input type="text" id="biMean" placeholder="意味・公式の式">
+      <textarea id="biDetail" rows="2" placeholder="解説・使い方のポイント"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">閉じる</button>
+      <button onclick="saveBookItem('${bookId}')" style="background:var(--green);color:#07101d;padding:10px;">追加</button>
+    </div>
+  `);
+  window.saveBookItem = (bid) => {
+    const term = document.getElementById('biTerm').value.trim();
+    const rawEn = document.getElementById('biEnAudio') ? document.getElementById('biEnAudio').value.trim() : '';
+    const enAudio = isSafeEnglishAudio(rawEn) ? rawEn : '';
+    const meaning = document.getElementById('biMean').value.trim();
+    const detail = document.getElementById('biDetail').value.trim();
+    if (!term) return;
+    const bk = state.books[curLibSubj].find(b => b.id === bid);
+    if (bk) bk.items.push({ id: 'it_' + Date.now(), term, enAudio, meaning, detail, nextReview: todayStr(0), wrongCount: 0 });
+    saveState(); closeModal(); renderLibrary();
+  };
+}
+
+function startLargeBookTest() {
+  const book = (state.books[curLibSubj] || []).find(b => b.id === curBookId);
+  if (!book || book.items.length === 0) return alert('テストする項目がありません。');
+  let idx = 0;
+  let missed = [];
+
+  function drawTestScreen() {
+    const item = book.items[idx];
+    const canSpeak = curLibSubj === '英語' && isSafeEnglishAudio(item.enAudio);
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="tag">${curLibSubj} ｜ ${book.name}（${idx + 1} / ${book.items.length}問）</span>
+        <button onclick="closeModal()" class="pill-btn">中断</button>
+      </div>
+      <div style="margin:24px 0;text-align:center;">
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">この知識・公式の意味とポイントを思い出そう</div>
+        <div style="font-size:1.75rem;font-weight:900;color:${subjColor(curLibSubj)};margin-bottom:10px;">${item.term}</div>
+        ${canSpeak ? `<button onclick="speakSafeEnglish('${item.enAudio.replace(/'/g,"\\'")}')" class="pill-btn">🔊 英語音声再生</button>` : ''}
+        <div id="largeTestAns" style="display:none;margin-top:18px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;">
+          <div style="font-size:1.05rem;font-weight:800;color:var(--green);margin-bottom:6px;">${item.meaning}</div>
+          <div style="font-size:0.86rem;color:#cbd5e1;">${item.detail}</div>
+        </div>
+      </div>
+      <div>
+        <button onclick="document.getElementById('largeTestAns').style.display='block'" style="width:100%;background:var(--surface-2);color:var(--text);padding:12px;margin-bottom:10px;">答え・解説を表示する</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button onclick="answerLargeTest(false)" style="background:rgba(248,113,113,0.2);color:var(--red);border:1px solid var(--red);padding:12px;">❌ わからなかった（要復習フォルダへ）</button>
+          <button onclick="answerLargeTest(true)" style="background:var(--green);color:#07101d;padding:12px;">⭕ 完璧に覚えている</button>
+        </div>
+      </div>
+    `, true);
+  }
+
+  window.answerLargeTest = (ok) => {
+    const curItem = book.items[idx];
+    if (!ok) {
+      missed.push(curItem);
+      curItem.wrongCount = (curItem.wrongCount || 0) + 1;
+      if (!state.memoFolderItems.some(m => m.itemId === curItem.id)) {
+        state.memoFolderItems.push({
+          id: 'mf_' + Date.now() + Math.random(),
+          subj: curLibSubj, bookId: book.id, itemId: curItem.id, term: curItem.term, reason: `${book.name}テスト未定着`
+        });
+      }
+    } else {
+      curItem.wrongCount = 0;
+      state.memoFolderItems = state.memoFolderItems.filter(m => m.itemId !== curItem.id);
+    }
+
+    if (idx + 1 < book.items.length) {
+      idx++; drawTestScreen();
+    } else {
+      if (missed.length > 0) state.unreadBadges.tasks = true;
+      saveState(); closeModal(); renderHome();
+      if (missed.length > 0) {
+        alert(`テスト完了！間違えた ${missed.length}問を「📁 残量暗記物フォルダ」に追加し、AI先生に通知しました。`);
+      } else {
+        playCheckSuccessAnim('全問正解！AI先生に報告完了');
+      }
+    }
+  };
+  drawTestScreen();
+}
+
+function renderLibNotes() {
+  const subjNotes = state.notes.filter(n => n.subj === curLibSubj);
+  const col = subjColor(curLibSubj);
+
+  const units = [...new Set(subjNotes.map(n => n.unit))];
+  const cats = [...new Set(subjNotes.map(n => n.cat))];
+  const uSel = document.getElementById('filterNoteUnit');
+  const cSel = document.getElementById('filterNoteCat');
+  const curU = uSel.value, curC = cSel.value;
+  uSel.innerHTML = `<option value="all">単元：すべて</option>` + units.map(u => `<option value="${u}" ${u===curU?'selected':''}>${u}</option>`).join('');
+  cSel.innerHTML = `<option value="all">カテゴリ：すべて</option>` + cats.map(c => `<option value="${c}" ${c===curC?'selected':''}>${c}</option>`).join('');
+
+  const starF = document.getElementById('filterNoteStar').value;
+  const dateF = document.getElementById('filterNoteDate').value;
+
+  let filtered = subjNotes.filter(n => {
+    if (uSel.value !== 'all' && n.unit !== uSel.value) return false;
+    if (cSel.value !== 'all' && n.cat !== cSel.value) return false;
+    if (starF === 'starred' && !n.star) return false;
+    if (starF === 'unstarred' && n.star) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => dateF === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
+
+  const formatLinkedBody = (text) => {
+    return text.replace(/\[\[([^\]]+)\]\]/g, (_, term) =>
+      `<span class="book-ref-link" onclick="jumpToBookTerm('${term.replace(/'/g,"\\'")}')">📖 ${term}</span>`
+    );
+  };
+
+  document.getElementById('noteItemsList').innerHTML = filtered.map(n => `
+    <div class="card" style="padding:12px;margin-bottom:10px;border-left:5px solid ${n.star ? col : 'var(--red)'};">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+        <div>
+          <span class="tag" style="color:${col};border-color:${col};">${n.unit}</span>
+          <span class="tag">${n.cat}</span>
+          <span style="font-size:0.72rem;color:var(--muted);">初回取組日: ${n.date}</span>
+        </div>
+        <span style="font-weight:800;font-size:0.86rem;color:${n.star ? 'var(--amber)' : 'var(--red)'};">
+          ${n.star ? '⭐ 理解済' : '☆ ⭐︎消失（つまずき再復習）'}
+        </span>
+      </div>
+      <div style="font-size:1rem;font-weight:800;margin-bottom:6px;">『${n.title}』</div>
+      <div style="background:var(--bg);padding:10px;border-radius:10px;font-size:0.85rem;line-height:1.65;margin-bottom:8px;">
+        ${formatLinkedBody(n.body)}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="runAiDialogueNoteQuiz('${n.id}')" style="background:var(--primary);color:#07101d;padding:6px 12px;font-size:0.78rem;">💬 AI先生と対話チェック</button>
+        <button onclick="simulateStumble('${n.id}')" style="background:var(--surface-2);color:var(--muted);border:1px solid var(--border);padding:6px 10px;font-size:0.74rem;">⚠️ つまずいた（⭐︎を外す）</button>
+      </div>
+    </div>
+  `).join('') || '<p style="color:var(--muted);font-size:0.85rem;">条件に一致するノートはありません。</p>';
+}
+
+function jumpToBookTerm(term) {
+  for (const subj of SUBJECTS) {
+    for (const bk of (state.books[subj] || [])) {
+      if (bk.items.some(it => it.term === term)) {
+        curLibSubj = subj;
+        curBookId = bk.id;
+        switchLibMode('book');
+        renderLibBooks(term);
+        return;
+      }
+    }
+  }
+  alert(`「${term}」の解説ページが見つかりませんでした。`);
+}
+
+function simulateStumble(noteId) {
+  const n = state.notes.find(x => x.id === noteId);
+  if (!n) return;
+  n.star = false;
+  const cqId = 'cq_' + Date.now();
+  state.checkQuizzes.unshift({
+    id: cqId, quizKind: 'ai_dialogue', subj: n.subj, title: `【AI対話・⭐︎復活戦】${n.title}`, linkedNoteId: n.id, q: n.quizQ, a: n.quizA
+  });
+  state.tasks.unshift({
+    id: 'tk_ai_' + Date.now(), type: 'ai', subj: n.subj,
+    title: `【AI対話】『${n.title}』の言語化チェック（⭐︎消失分）`, targetMode: 'quiz', targetId: cqId
+  });
+  state.unreadBadges.tasks = true;
+  saveState(); renderLibNotes(); renderHome();
+  alert(`『${n.title}』の⭐︎が外れ、今日の「残量タスク」にAI先生との対話クイズが追加されました！`);
+}
+
+/* ==================== CHECK QUIZZES: 4-CHOICE (MEMORY) vs AI DIALOGUE (NON-MEMORY) ==================== */
+function renderLibQuizList() {
+  const list = state.checkQuizzes.filter(q => q.subj === curLibSubj);
+  document.getElementById('quizCollectionList').innerHTML = list.map(q => {
+    const isMem = q.quizKind === 'memory_4choice';
+    return `
+      <div class="card" style="padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-left:4px solid ${subjColor(q.subj)};">
+        <div>
+          <span class="tag" style="color:${subjColor(q.subj)};border-color:${subjColor(q.subj)};">${q.subj}</span>
+          <span class="tag" style="color:${isMem ? 'var(--amber)' : 'var(--primary)'};">${isMem ? '🔘 暗記4択クイズ' : '💬 AI先生対話判定'}</span>
+          <strong style="font-size:0.92rem;">${q.title}</strong>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">${q.q}</div>
+        </div>
+        <button onclick="launchCheckQuiz('${q.id}')" style="background:${isMem ? 'var(--amber)' : 'var(--primary)'};color:#07101d;padding:8px 14px;white-space:nowrap;">開始 ›</button>
+      </div>
+    `;
+  }).join('') || '<p style="color:var(--muted);font-size:0.85rem;">この教科の確認テストはありません。</p>';
+}
+
+function launchCheckQuiz(cqId) {
+  const q = state.checkQuizzes.find(x => x.id === cqId);
+  if (!q) return;
+
+  // BRANCH 1: Memorization item -> 4-Choice Quiz
+  if (q.quizKind === 'memory_4choice') {
+    const col = subjColor(q.subj);
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="tag" style="color:${col};border-color:${col};">${SUBJ_ICONS[q.subj]} ${q.subj} ｜ 🔘 暗記4択確認クイズ</span>
+        <button onclick="closeModal()" class="pill-btn">閉じる</button>
+      </div>
+      <h2 style="margin:12px 0;">${q.title}</h2>
+      <div style="background:var(--bg);border:1px solid ${col};padding:14px;border-radius:12px;font-size:1rem;font-weight:800;margin-bottom:10px;">
+        ${q.q}
+      </div>
+      <div class="choice-grid" id="cq4Grid">
+        ${(q.choices || []).map((ch, idx) => `
+          <button class="choice-btn" onclick="submitCq4Choice(this, ${idx === q.correctIndex})">
+            <strong style="color:${col};">${['A','B','C','D'][idx]}.</strong>
+            <span>${ch}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div id="cq4ResultArea" style="display:none;margin-top:14px;"></div>
+    `, true);
+
+    window.submitCq4Choice = (btnEl, isCorrect) => {
+      const allBtns = document.querySelectorAll('#cq4Grid .choice-btn');
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correctIndex) b.classList.add('correct');
+      });
+      if (!isCorrect) btnEl.classList.add('wrong');
+
+      const resArea = document.getElementById('cq4ResultArea');
+      resArea.style.display = 'block';
+      if (isCorrect) {
+        resArea.innerHTML = `
+          <div style="background:rgba(52,211,153,0.14);border:1px solid var(--green);padding:12px;border-radius:10px;margin-bottom:10px;">
+            <strong style="color:var(--green);">⭕ 正解！暗記定着を確認しました。</strong>
+          </div>
+          <button onclick="finalize4ChoicePass('${q.id}')" style="width:100%;background:var(--green);color:#07101d;padding:11px;">✔ タスク完了にして閉じる</button>
+        `;
+      } else {
+        resArea.innerHTML = `
+          <div style="background:rgba(248,113,113,0.14);border:1px solid var(--red);padding:12px;border-radius:10px;margin-bottom:10px;">
+            <strong style="color:var(--red);">❌ 不正解…正解は「${q.choices[q.correctIndex]}」です。</strong>
+            <div style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">残量タスクに要復習として残し、暗記フォルダにも連携します。</div>
+          </div>
+          <button onclick="finalize4ChoiceFail('${q.id}')" style="width:100%;background:var(--surface-2);color:var(--text);padding:11px;">閉じて後で再挑戦する</button>
+        `;
+      }
+    };
+
+    window.finalize4ChoicePass = (id) => {
+      if (q.linkedBookItemId) {
+        state.memoFolderItems = state.memoFolderItems.filter(m => m.itemId !== q.linkedBookItemId);
+      }
+      const relTask = state.tasks.find(t => t.targetId === id);
+      if (relTask && !state.completedTaskIds.includes(relTask.id)) state.completedTaskIds.push(relTask.id);
+      saveState(); closeModal(); renderHome(); renderTasksPage();
+      playCheckSuccessAnim('4択正解！タスクに✔が反映されました');
+    };
+
+    window.finalize4ChoiceFail = (id) => {
+      const relTask = state.tasks.find(t => t.targetId === id);
+      if (relTask) state.completedTaskIds = state.completedTaskIds.filter(x => x !== relTask.id);
+      state.unreadBadges.tasks = true;
+      saveState(); closeModal(); renderHome(); renderTasksPage();
+    };
+    return;
+  }
+
+  // BRANCH 2: Non-memorization (Reasoning / Note) -> AI Teacher Dialogue & Dynamic Pass/Fail Judgment
+  openAiDialogueQuizModal({
+    subj: q.subj,
+    title: q.title,
+    question: q.q,
+    modelAnswer: q.a,
+    linkedNoteId: q.linkedNoteId,
+    linkedCqId: q.id
+  });
+}
+
+function runAiDialogueNoteQuiz(noteId) {
+  const n = state.notes.find(x => x.id === noteId);
+  if (!n) return;
+  const relCq = state.checkQuizzes.find(q => q.linkedNoteId === noteId);
+  openAiDialogueQuizModal({
+    subj: n.subj,
+    title: `『${n.title}』言語化チェック`,
+    question: n.quizQ,
+    modelAnswer: n.quizA,
+    linkedNoteId: n.id,
+    linkedCqId: relCq ? relCq.id : null
+  });
+}
+
+function openAiDialogueQuizModal({ subj, title, question, modelAnswer, linkedNoteId, linkedCqId }) {
+  const col = subjColor(subj);
+  const tc = state.teachers.find(t => t.subj === subj) || state.teachers[0] || { name: 'AI先生', tone: '論理的で丁寧な口調' };
+  let dialogueHistory = [];
+  let requestInFlight = false;
+
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div>
+        <span class="tag" style="color:${col};border-color:${col};">${SUBJ_ICONS[subj]} ${subj} ｜ 💬 AI先生との対話チェック</span>
+        <h3 style="margin:6px 0 0 0;">${title}</h3>
+      </div>
+      <button onclick="closeModal()" class="pill-btn">中断</button>
+    </div>
+
+    <div class="chat-box" id="aiQuizChatBox" style="margin:12px 0;max-height:310px;">
+      <div class="msg">
+        <div class="msg-bubble" style="border-left-color:${col};">
+          <strong>${escapeHtml(tc.name)}（${escapeHtml(tc.tone)}）：</strong><br>
+          暗記じゃなくて「理屈が本当に分かっているか」を対話で確かめるよ！<br>
+          <div style="margin-top:6px;padding:8px;background:#0c1424;border-radius:8px;color:#e0f2fe;">
+            <strong>【お題】</strong>${escapeHtml(question)}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input type="text" id="aiQuizUserIn" placeholder="自分の言葉で理屈や手順を説明して送信..." onkeydown="if(event.key==='Enter')sendAiQuizDialogue()">
+      <button onclick="sendAiQuizDialogue()" style="background:${col};color:#07101d;padding:0 16px;">送信</button>
+    </div>
+
+    <div id="aiVerdictArea" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px;">
+      <div style="font-size:0.76rem;color:var(--muted);margin-bottom:7px;">
+        ⚖️ AI先生のその都度判定（対話の納得度に応じてAI先生が合否を下します／手動で模範解答を確認することも可能）
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+        <button onclick="revealAiQuizModel()" style="background:var(--surface-2);color:var(--text);padding:8px;font-size:0.76rem;">📖 模範理屈を見る</button>
+        <button onclick="applyAiDialogueVerdict(false)" style="background:rgba(248,113,113,0.2);color:var(--red);border:1px solid var(--red);padding:8px;font-size:0.76rem;">❌ 不合格（要復習に残す）</button>
+        <button onclick="applyAiDialogueVerdict(true)" style="background:var(--green);color:#07101d;padding:8px;font-size:0.76rem;">🎉 合格！（⭐︎＆自動✔）</button>
+      </div>
+      <div id="aiQuizModelBox" style="display:none;margin-top:8px;padding:8px;background:var(--surface);border-left:3px solid var(--green);border-radius:7px;font-size:0.8rem;">
+        <strong>模範言語化：</strong>${escapeHtml(modelAnswer)}
+      </div>
+    </div>
+  `, true);
+
+  window.revealAiQuizModel = () => {
+    document.getElementById('aiQuizModelBox').style.display = 'block';
+  };
+
+  window.sendAiQuizDialogue = async () => {
+    const inp = document.getElementById('aiQuizUserIn');
+    const txt = inp.value.trim();
+    if (!txt || requestInFlight) return;
+    const box = document.getElementById('aiQuizChatBox');
+    appendChatMessage(box, '', txt);
+    inp.value = '';
+    dialogueHistory.push({ role: 'user', parts: [{ text: txt }] });
+    requestInFlight = true;
+    try {
+      const resultText = await callGemini(dialogueHistory,
+        `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。口調ルール: ${tc.tone}。
+確認テストのお題: ${question}
+模範解答（判定の参考）: ${modelAnswer}
+これまでの対話と生徒の回答を評価してください。語句の完全一致ではなく、模範解答の本質・重要な根拠を自分の言葉で説明できているかを判定します。核心を説明できていれば passed=true とし、短い称賛と理解できた点を reply に記してください。説明不足・誤りがあれば passed=false とし、答えを丸ごと教えず、次に考えるべき点を問う返信をしてください。返答は指定されたJSONだけにしてください。`,
+        {
+          type: 'OBJECT',
+          properties: {
+            passed: { type: 'BOOLEAN' },
+            reply: { type: 'STRING' }
+          },
+          required: ['passed', 'reply']
+        });
+      let verdict;
+      try {
+        verdict = JSON.parse(resultText);
+      } catch {
+        throw new Error('Geminiの判定をJSONとして読み取れませんでした。もう一度送信してください。');
+      }
+      if (!verdict || typeof verdict.passed !== 'boolean' || typeof verdict.reply !== 'string' || !verdict.reply.trim()) {
+        throw new Error('Geminiの判定JSONに必要な項目がありません。もう一度送信してください。');
+      }
+      dialogueHistory.push({ role: 'model', parts: [{ text: resultText }] });
+      appendChatMessage(box, `${tc.name}の判定${verdict.passed ? '：🎉 合格' : '：🔄 もう一歩'}`, verdict.reply, `border-left-color:${verdict.passed ? 'var(--green)' : 'var(--amber)'}`);
+      if (verdict.passed) window.applyAiDialogueVerdict(true);
+    } catch (error) {
+      appendChatMessage(box, `${tc.name}の判定`, error.message, 'border-left-color:var(--red)');
+    } finally {
+      requestInFlight = false;
+    }
+  };
+
+  window.applyAiDialogueVerdict = (passed) => {
+    if (passed) {
+      if (linkedNoteId) {
+        const n = state.notes.find(x => x.id === linkedNoteId);
+        if (n) n.star = true;
+      }
+      if (linkedCqId) {
+        const relTask = state.tasks.find(t => t.targetId === linkedCqId);
+        if (relTask && !state.completedTaskIds.includes(relTask.id)) state.completedTaskIds.push(relTask.id);
+      }
+      saveState(); closeModal(); renderHome(); renderTasksPage(); if (curLibMode === 'note') renderLibNotes();
+      playCheckSuccessAnim('AI先生合格判定！⭐︎点灯＆タスク自動✔');
+    } else {
+      if (linkedNoteId) {
+        const n = state.notes.find(x => x.id === linkedNoteId);
+        if (n) n.star = false;
+      }
+      if (linkedCqId) {
+        const relTask = state.tasks.find(t => t.targetId === linkedCqId);
+        if (relTask) state.completedTaskIds = state.completedTaskIds.filter(x => x !== relTask.id);
+      } else {
+        const newCqId = 'cq_' + Date.now();
+        state.checkQuizzes.unshift({ id: newCqId, quizKind: 'ai_dialogue', subj, title: `【再挑戦】${title}`, linkedNoteId, q: question, a: modelAnswer });
+        state.tasks.unshift({ id: 'tk_ai_' + Date.now(), type: 'ai', subj, title: `【AI対話】${title}（再挑戦）`, targetMode: 'quiz', targetId: newCqId });
+      }
+      state.unreadBadges.tasks = true;
+      saveState(); closeModal(); renderHome(); renderTasksPage(); if (curLibMode === 'note') renderLibNotes();
+      alert('不合格判定のため、要復習課題として「残量タスク」に残しました。もう一度整理してリベンジしよう！');
+    }
+  };
+}
+
+/* ==================== 4. REMAINING TASKS ==================== */
+function renderTasksPage() {
+  const subjSel = document.getElementById('newRealSubj');
+  if (!subjSel.innerHTML) subjSel.innerHTML = SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+  if (!document.getElementById('newRealDue').value) document.getElementById('newRealDue').value = todayStr(2);
+
+  const folderArea = document.getElementById('memoFolderArea');
+  if (state.memoFolderItems.length > 0) {
+    const bySubj = {};
+    state.memoFolderItems.forEach(m => { bySubj[m.subj] = (bySubj[m.subj] || 0) + 1; });
+    folderArea.innerHTML = `
+      <div class="memo-folder-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.95rem;font-weight:900;color:var(--amber);">📁 残量暗記物フォルダ（計 ${state.memoFolderItems.length}項目）</div>
+            <div style="font-size:0.75rem;color:#fde68a;margin-top:2px;">
+              ${Object.entries(bySubj).map(([s, cnt]) => `<span class="tag" style="color:${subjColor(s)};border-color:${subjColor(s)};">${SUBJ_ICONS[s]} ${s} ${cnt}語</span>`).join('')}
+              細かく散らばらないよう1フォルダに集約中
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button onclick="openMemoFolderDetailModal()" class="pill-btn">中身を見る</button>
+            <button onclick="openMemorizationDojoHome()" style="background:var(--amber);color:#07101d;padding:7px 12px;font-size:0.78rem;">🥋 暗記道場ホームへ</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    folderArea.innerHTML = '';
+  }
+
+  document.getElementById('allTasksList').innerHTML = state.tasks.map(t => {
+    const checked = state.completedTaskIds.includes(t.id);
+    const isAI = t.type === 'ai';
+    const col = subjColor(t.subj);
+    const relQuiz = isAI ? state.checkQuizzes.find(q => q.id === t.targetId) : null;
+    const is4Choice = relQuiz && relQuiz.quizKind === 'memory_4choice';
+
+    return `
+      <div class="task-item ${isAI ? 'ai-task' : 'real-task'} ${checked ? 'checked' : ''}">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTaskCheck('${t.id}')" style="width:21px;height:21px;cursor:pointer;accent-color:${isAI ? 'var(--primary)' : 'var(--orange)'};">
+          <div>
+            <div>
+              <span class="tag" style="color:${isAI ? 'var(--primary)' : 'var(--orange)'};border-color:${isAI ? 'var(--primary)' : 'var(--orange)'};">
+                ${isAI ? (is4Choice ? '🔘 暗記4択クイズ' : '💬 AI先生対話判定') : '📋 現実の課題・提出物'}
+              </span>
+              <span class="tag" style="color:${col};border-color:${col};">${SUBJ_ICONS[t.subj] || ''} ${t.subj}</span>
+              ${t.due ? `<span style="font-size:0.72rem;color:var(--muted);">期限: ${t.due}</span>` : `<span style="font-size:0.72rem;color:var(--primary);">今日中に仕上げよう</span>`}
+            </div>
+            <div style="font-weight:800;font-size:0.9rem;margin-top:3px;${checked ? 'text-decoration:line-through;' : ''}">${t.title}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${isAI && !checked ? `<button onclick="jumpFromTask('${t.id}')" style="background:${is4Choice ? 'var(--amber)' : 'var(--primary)'};color:#07101d;padding:6px 11px;font-size:0.76rem;">${is4Choice ? '4択に挑戦 ›' : 'AI先生と対話 ›'}</button>` : ''}
+          <button onclick="deleteTask('${t.id}')" style="background:transparent;color:var(--muted);padding:4px 7px;">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openMemoFolderDetailModal() {
+  openModal(`
+    <h3 style="margin-top:0;">📁 残量暗記物フォルダの中身（${state.memoFolderItems.length}件）</h3>
+    <div style="display:grid;gap:7px;margin-bottom:12px;">
+      ${state.memoFolderItems.map(m => `
+        <div style="background:var(--bg);border-left:4px solid ${subjColor(m.subj)};padding:8px 11px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <span class="tag" style="color:${subjColor(m.subj)};">${m.subj}</span>
+            <strong>${m.term}</strong>
+          </div>
+          <span style="font-size:0.72rem;color:var(--muted);">${m.reason}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">閉じる</button>
+      <button onclick="closeModal();openMemorizationDojoHome();" style="background:var(--amber);color:#07101d;padding:10px;">🥋 暗記道場ホームへ</button>
+    </div>
+  `);
+}
+
+function toggleTaskCheck(id) {
+  const idx = state.completedTaskIds.indexOf(id);
+  if (idx >= 0) state.completedTaskIds.splice(idx, 1);
+  else state.completedTaskIds.push(id);
+  saveState(); renderHome(); renderTasksPage();
+}
+
+function jumpFromTask(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t || t.type !== 'ai') return;
+  if (t.targetMode === 'quiz') launchCheckQuiz(t.targetId);
+}
+
+function addRealAssignment() {
+  const subj = document.getElementById('newRealSubj').value;
+  const due = document.getElementById('newRealDue').value || todayStr(2);
+  const title = document.getElementById('newRealTitle').value.trim();
+  if (!title) return;
+  state.tasks.push({ id: 'tk_real_' + Date.now(), type: 'real', subj, due, title });
+  document.getElementById('newRealTitle').value = '';
+  saveState(); renderHome(); renderTasksPage();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  state.completedTaskIds = state.completedTaskIds.filter(x => x !== id);
+  saveState(); renderHome(); renderTasksPage();
+}
+
+/* ==================== 5. SHARED CALENDAR & DEADLINES ==================== */
+function changeCalMonth(delta) {
+  calMonth += delta;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendarPage();
+}
+
+function kindMeta(k) {
+  if (k === 'assignment') return { icon: '📋', label: '提出物' };
+  if (k === 'mock') return { icon: '🔥', label: '模試' };
+  if (k === 'exam') return { icon: '📝', label: '定期テスト' };
+  return { icon: '📌', label: '予定' };
+}
+
+function renderCalendarPage() {
+  document.getElementById('calMonthLabel').textContent = `${calYear}年 ${calMonth + 1}月`;
+  document.getElementById('adminLockBadge').textContent = adminUnlocked ? '🔓 全体編集ロック解除中' : '🔒 全体編集ロック中';
+  document.getElementById('adminLockBadge').style.color = adminUnlocked ? 'var(--green)' : 'var(--muted)';
+
+  const today = todayStr(0);
+  const expired = state.calendarEvents.find(e => e.date < today && !state.dismissedCleanupIds.includes(e.id));
+  const banner = document.getElementById('aiCalCleanupBanner');
+  if (expired) {
+    const tc = state.teachers.find(t => t.subj === expired.subj) || state.teachers[0] || { name: 'AI先生' };
+    banner.innerHTML = `
+      <div style="background:rgba(251,191,36,0.12);border:1px solid var(--amber);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:0.82rem;">
+          <strong>💬 ${tc.name}からの整理提案：</strong>「${expired.title}（${expired.date}）」はもう日程が過ぎてるけど、カレンダーから消しておく？
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button onclick="respondAiCleanup('${expired.id}', true)" style="background:var(--green);color:#07101d;padding:5px 12px;font-size:0.76rem;">YES（消す）</button>
+          <button onclick="respondAiCleanup('${expired.id}', false)" style="background:var(--surface-2);color:var(--text);padding:5px 12px;font-size:0.76rem;">NO（残す）</button>
+        </div>
+      </div>
+    `;
+  } else {
+    banner.innerHTML = '';
+  }
+
+  const firstDow = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  let cells = '';
+  for (let i = 0; i < firstDow; i++) cells += `<div class="cal-cell" style="opacity:0.22;cursor:default;"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evs = state.calendarEvents.filter(e => e.date === ds);
+    const visBadges = evs.map(e => {
+      const km = kindMeta(e.kind);
+      const col = e.subj && e.subj !== '全教科' ? subjColor(e.subj) : '#fbbf24';
+      const sIcon = SUBJ_ICONS[e.subj] || '';
+      return `<div class="cal-vis-badge" style="background:${col}24;color:${col};border:1px solid ${col}66;">${km.icon}${sIcon} ${km.label}</div>`;
+    }).join('');
+
+    cells += `
+      <div class="cal-cell ${ds === today ? 'today' : ''} ${ds === selectedCalDate ? 'selected' : ''}"
+           onclick="selectedCalDate='${ds}';renderCalendarPage();"
+           oncontextmenu="event.preventDefault();selectedCalDate='${ds}';openCalendarSettingsModal();"
+           ontouchstart="startCalLongPress('${ds}')"
+           ontouchend="cancelCalLongPress()"
+           ontouchmove="cancelCalLongPress()">
+        <div class="cal-day-num">${d}</div>
+        <div class="cal-vis-stack">${visBadges}</div>
+      </div>
+    `;
+  }
+  document.getElementById('calendarGrid').innerHTML = cells;
+
+  const sorted = [...state.calendarEvents].sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById('calendarRightList').innerHTML = sorted.map(ev => {
+    const km = kindMeta(ev.kind);
+    const col = ev.subj && ev.subj !== '全教科' ? subjColor(ev.subj) : '#fbbf24';
+    return `
+      <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid ${col};border-radius:10px;padding:9px;margin-bottom:8px;${ev.date === selectedCalDate ? 'border-color:var(--primary);' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;color:var(--muted);">
+          <span style="color:${col};font-weight:800;">${km.icon} ${km.label} ｜ ${SUBJ_ICONS[ev.subj] || ''} ${ev.subj || '全教科'}</span>
+          <strong style="color:var(--amber);">${ev.date}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+          <strong style="font-size:0.86rem;">${ev.title}</strong>
+          ${(ev.scope === 'personal' || adminUnlocked) ? `<button onclick="confirmRemoveCalEvent('${ev.id}')" style="background:transparent;color:var(--muted);padding:2px 6px;">🗑️</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('') || '<p style="color:var(--muted);font-size:0.82rem;">予定はありません。</p>';
+}
+
+let calLongPressTimer = null;
+function startCalLongPress(ds) {
+  calLongPressTimer = setTimeout(() => {
+    selectedCalDate = ds;
+    openCalendarSettingsModal();
+  }, 480);
+}
+function cancelCalLongPress() {
+  if (calLongPressTimer) clearTimeout(calLongPressTimer);
+}
+
+function respondAiCleanup(evId, yes) {
+  const ev = state.calendarEvents.find(x => x.id === evId);
+  if (!ev) return;
+  if (yes) {
+    if (ev.scope === 'shared' && !adminUnlocked) {
+      alert('全体共有予定の削除には管理者パスワード（mysteady）の解除が必要です。設定画面を開きます。');
+      openCalendarSettingsModal();
+      return;
+    }
+    state.calendarEvents = state.calendarEvents.filter(x => x.id !== evId);
+  } else {
+    state.dismissedCleanupIds.push(evId);
+  }
+  saveState(); renderCalendarPage();
+}
+
+function confirmRemoveCalEvent(evId) {
+  const ev = state.calendarEvents.find(x => x.id === evId);
+  if (!ev) return;
+  openModal(`
+    <h3 style="margin-top:0;color:var(--red);">🗑️ 予定の削除確認</h3>
+    <p style="font-size:0.88rem;">
+      「<strong>${ev.title}</strong>（${ev.date}）」を本当にカレンダーから削除しますか？
+      ${ev.scope === 'shared' ? '<br><span style="color:var(--amber);font-size:0.78rem;">※これは全体共有予定のため、全員のカレンダーから削除されます。</span>' : ''}
+    </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
+      <button onclick="executeRemoveCalEvent('${ev.id}')" style="background:var(--red);color:#07101d;padding:10px;">削除する</button>
+    </div>
+  `);
+  window.executeRemoveCalEvent = (id) => {
+    state.calendarEvents = state.calendarEvents.filter(e => e.id !== id);
+    saveState(); closeModal(); renderCalendarPage();
+  };
+}
+
+function buildDateSliderHTML(containerId, currentVal, onSelectFnName) {
+  const dows = ['日', '月', '火', '水', '木', '金', '土'];
+  let html = `<div class="date-slider-strip" id="${containerId}">`;
+  for (let i = -3; i <= 45; i++) {
+    const ds = todayStr(i);
+    const dt = new Date(ds + 'T00:00:00');
+    const active = ds === currentVal;
+    html += `
+      <div class="date-pill ${active ? 'active' : ''}" onclick="${onSelectFnName}('${ds}', this)">
+        <div style="font-size:0.65rem;opacity:0.8;">${dt.getMonth()+1}月</div>
+        <div style="font-size:0.95rem;font-weight:900;">${dt.getDate()}</div>
+        <div style="font-size:0.65rem;">(${dows[dt.getDay()]})</div>
+      </div>
+    `;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function openCalendarSettingsModal() {
+  window._calModalDate = selectedCalDate;
+  openModal(`
+    <h3 style="margin-top:0;">⚙️ カレンダー設定・書き込み</h3>
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px;margin-bottom:11px;">
+      <div style="font-size:0.8rem;font-weight:800;margin-bottom:6px;">
+        🔐 全体編集権限（クラス全員のカレンダー書き込み・削除）
+      </div>
+      ${adminUnlocked
+        ? `<div style="color:var(--green);font-size:0.8rem;margin-bottom:6px;">✅ パスワード認証済み（全体編集可能）</div>
+           <button onclick="adminUnlocked=false;openCalendarSettingsModal();renderCalendarPage();" class="pill-btn">🔒 ロックする</button>`
+        : `<div style="display:flex;gap:8px;">
+             <input type="password" id="adminPassIn" placeholder="管理者パスワードを入力">
+             <button onclick="verifyAdminPass()" style="background:var(--amber);color:#07101d;padding:0 14px;white-space:nowrap;">解除</button>
+           </div>`
+      }
+    </div>
+
+    <div style="display:grid;gap:9px;margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">🗓️ 日付をスライドして選択（選択中：<strong id="calPickedDateLbl" style="color:var(--primary);">${window._calModalDate}</strong>）</label>
+        ${buildDateSliderHTML('calDateSlider', window._calModalDate, 'pickCalSliderDate')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+        <div>
+          <label style="font-size:0.72rem;color:var(--muted);">公開範囲</label>
+          <select id="calWriteScope">
+            <option value="personal">📌 個人予定</option>
+            <option value="shared" ${!adminUnlocked ? 'disabled' : ''}>🌐 全体共有</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.72rem;color:var(--muted);">教科</label>
+          <select id="calWriteSubj">
+            <option value="全教科">🎯 全教科</option>
+            ${SUBJECTS.map(s => `<option value="${s}">${SUBJ_ICONS[s]} ${s}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.72rem;color:var(--muted);">種別アイコン</label>
+          <select id="calWriteKind">
+            <option value="assignment">📋 提出物</option>
+            <option value="exam">📝 定期テスト</option>
+            <option value="mock">🔥 模試</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:0.72rem;color:var(--muted);">予定タイトル</label>
+        <input type="text" id="calWriteTitle" placeholder="例：化学プリント提出 / 全統模試">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">閉じる</button>
+      <button onclick="saveCalEvent()" style="background:var(--primary);color:#07101d;padding:10px;">カレンダーに書き込む</button>
+    </div>
+  `);
+
+  window.pickCalSliderDate = (ds, el) => {
+    window._calModalDate = ds;
+    document.getElementById('calPickedDateLbl').textContent = ds;
+    document.querySelectorAll('#calDateSlider .date-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+  };
+
+  window.verifyAdminPass = () => {
+    if (document.getElementById('adminPassIn').value === ADMIN_PASS) {
+      adminUnlocked = true;
+      openCalendarSettingsModal();
+      renderCalendarPage();
+    } else {
+      alert('パスワードが違います。');
+    }
+  };
+
+  window.saveCalEvent = () => {
+    const scope = document.getElementById('calWriteScope').value;
+    if (scope === 'shared' && !adminUnlocked) return alert('全体書き込みには管理者パスワードの解除が必要です。');
+    const subj = document.getElementById('calWriteSubj').value;
+    const kind = document.getElementById('calWriteKind').value;
+    const date = window._calModalDate;
+    const title = document.getElementById('calWriteTitle').value.trim();
+    if (!date || !title) return;
+
+    state.calendarEvents.push({ id: 'ce_' + Date.now(), scope, subj, kind, date, title });
+    if (kind === 'assignment') {
+      state.tasks.push({ id: 'tk_real_' + Date.now(), type: 'real', subj: subj === '全教科' ? '課題' : subj, due: date, title: `${title}（カレンダー連動）` });
+      state.unreadBadges.tasks = true;
+    }
+    state.unreadBadges.calendar = true;
+    saveState(); closeModal(); renderCalendarPage(); renderHome();
+  };
+}
+
+/* ==================== BATCH SLIDER RECORD MODAL ==================== */
+function openRecordModal() {
+  window._batchMins = {};
+  SUBJECTS.forEach(s => window._batchMins[s] = 0);
+
+  openModal(`
+    <h3 style="margin-top:0;">⏱️ 全教科一括・学習時間スライダー記録</h3>
+    <p style="font-size:0.76rem;color:var(--muted);margin-top:0;">各教科のスライダーを動かして、今日の勉強時間をまとめて一気に登録できます。</p>
+    <div style="display:grid;gap:7px;margin-bottom:10px;">
+      ${SUBJECTS.map(s => {
+        const col = subjColor(s);
+        return `
+          <div style="display:grid;grid-template-columns:84px 1fr 56px;align-items:center;gap:8px;background:var(--bg);padding:7px 10px;border-radius:10px;border-left:4px solid ${col};">
+            <strong style="font-size:0.84rem;color:${col};">${SUBJ_ICONS[s]} ${s}</strong>
+            <input type="range" min="0" max="180" step="5" value="0" style="width:100%;accent-color:${col};"
+                   oninput="window._batchMins['${s}']=Number(this.value);document.getElementById('bMin-${s}').textContent=this.value+'分';">
+            <span id="bMin-${s}" style="font-size:0.82rem;font-weight:800;text-align:right;color:${col};">0分</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <input type="text" id="recBatchMemo" placeholder="今日の振り返りメモ（任意）" style="margin-bottom:10px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">閉じる</button>
+      <button onclick="saveBatchStudyRecord()" style="background:var(--green);color:#07101d;padding:10px;">✔ まとめて一括記録</button>
+    </div>
+  `);
+
+  window.saveBatchStudyRecord = () => {
+    const memo = document.getElementById('recBatchMemo').value.trim();
+    let addedAny = false;
+    SUBJECTS.forEach(s => {
+      const m = window._batchMins[s] || 0;
+      if (m > 0) {
+        state.studyLogs.push({ date: todayStr(0), subj: s, memo: memo || `${s}の演習`, min: m });
+        addedAny = true;
+      }
+    });
+    if (!addedAny) return alert('1教科以上スライダーを動かしてください。');
+    saveState(); closeModal(); renderHome();
+    playCheckSuccessAnim('全教科まとめて記録完了！');
+  };
+}
+
+function openExamDateModal() {
+  window._goalModalDate = state.examGoal.date;
+  openModal(`
+    <h3 style="margin-top:0;">🎯 目標試験・模試の日程設定</h3>
+    <div style="display:grid;gap:10px;margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">模試・試験名</label>
+        <input type="text" id="edGoalTitle" value="${state.examGoal.title}">
+      </div>
+      <div>
+        <label style="font-size:0.74rem;color:var(--muted);">試験日をスライド選択（選択中：<strong id="goalPickedLbl" style="color:var(--amber);">${window._goalModalDate}</strong>）</label>
+        ${buildDateSliderHTML('goalDateSlider', window._goalModalDate, 'pickGoalSliderDate')}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
+      <button onclick="saveGoalSettings()" style="background:var(--primary);color:#07101d;padding:10px;">保存</button>
+    </div>
+  `);
+  window.pickGoalSliderDate = (ds, el) => {
+    window._goalModalDate = ds;
+    document.getElementById('goalPickedLbl').textContent = ds;
+    document.querySelectorAll('#goalDateSlider .date-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+  };
+  window.saveGoalSettings = () => {
+    state.examGoal.title = document.getElementById('edGoalTitle').value.trim() || '共通テスト模試';
+    state.examGoal.date = window._goalModalDate || todayStr(21);
+    saveState(); closeModal(); renderHome();
+  };
+}
+
+/* ==================== CLASS SYNC & BACKUP ==================== */
+function openClassSyncModal() {
+  const payload = {
+    sharedEvents: state.calendarEvents.filter(e => e.scope === 'shared'),
+    sharedRealTasks: state.tasks.filter(t => t.type === 'real')
+  };
+  const code = 'STEADY-' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  openModal(`
+    <h3 style="margin-top:0;">🌐 クラスメート共有同期（完了チェックは個人保持）</h3>
+    <textarea rows="3" readonly style="font-family:monospace;font-size:0.74rem;color:var(--green);margin-bottom:8px;">${code}</textarea>
+    <button onclick="navigator.clipboard.writeText('${code}');alert('共有コードをコピーしました！');" style="width:100%;background:var(--accent);color:#07101d;padding:9px;margin-bottom:12px;">📋 共有コードをコピー</button>
+    <textarea id="syncInCode" rows="2" placeholder="友達から届いた STEADY-... コードを貼り付け"></textarea>
+    <button onclick="importSyncCode()" style="width:100%;background:var(--primary);color:#07101d;padding:9px;margin-top:8px;margin-bottom:8px;">🔄 取り込む</button>
+    <button onclick="closeModal()" style="width:100%;background:var(--surface-2);color:var(--text);padding:9px;">閉じる</button>
+  `);
+  window.importSyncCode = () => {
+    const raw = document.getElementById('syncInCode').value.trim();
+    if (!raw.startsWith('STEADY-')) return alert('有効なコードを入力してください。');
+    try {
+      const dec = JSON.parse(decodeURIComponent(escape(atob(raw.replace('STEADY-', '')))));
+      const evIds = new Set(state.calendarEvents.map(e => e.id));
+      (dec.sharedEvents || []).forEach(e => { if (!evIds.has(e.id)) { state.calendarEvents.push(e); state.unreadBadges.calendar = true; } });
+      const tkIds = new Set(state.tasks.map(t => t.id));
+      (dec.sharedRealTasks || []).forEach(t => { if (!tkIds.has(t.id)) { state.tasks.push(t); state.unreadBadges.tasks = true; } });
+      saveState(); closeModal(); renderHome();
+      alert('✅ 同期完了！新しい予定・課題には赤丸通知が点灯します。');
+    } catch (e) { alert('コードの解析に失敗しました。'); }
+  };
+}
+
+function openBackupModal() {
+  openModal(`
+    <h3 style="margin-top:0;">💾 データバックアップ・復元</h3>
+    <button onclick="exportJSON()" style="width:100%;background:var(--primary);color:#07101d;padding:10px;margin-bottom:10px;">📤 JSONファイルを保存</button>
+    <input type="file" accept=".json" onchange="importJSON(event)" style="margin-bottom:10px;">
+    <button onclick="closeModal()" style="width:100%;background:var(--surface-2);color:var(--text);padding:9px;">閉じる</button>
+  `);
+}
+function exportJSON() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = `STEADY-STADY_${todayStr(0)}.json`;
+  a.click();
+}
+function importJSON(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => { state = JSON.parse(ev.target.result); saveState(); closeModal(); renderHome(); alert('復元しました！'); };
+  r.readAsText(f);
+}
+
+function openModal(html, large = false) {
+  const box = document.getElementById('modalBox');
+  box.className = large ? 'modal-box fullscreen-test' : 'modal-box';
+  box.innerHTML = html;
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+renderHome();
+</script>
+</body>
+</html>
