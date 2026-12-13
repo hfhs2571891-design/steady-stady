@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>STEADY-STADY | 制作 T.J</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
   :root {
     --bg: #080c14;
@@ -812,6 +824,21 @@ let studyDraft = null;
 let studyProblemImage = null;
 let studyConversation = [];
 let studyRequestInFlight = false;
+let pendingMathTypeset = false;
+
+function typesetMath(element) {
+  if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+    window.MathJax.typesetPromise(element ? [element] : undefined)
+      .catch(error => console.error('MathJax rendering failed:', error));
+    pendingMathTypeset = false;
+  } else {
+    pendingMathTypeset = true;
+  }
+}
+
+window.addEventListener('load', () => {
+  if (pendingMathTypeset) typesetMath();
+});
 
 async function callGemini(contents, systemInstruction, responseSchema) {
   const apiKey = localStorage.getItem(GEMINI_API_KEY_STORAGE);
@@ -862,6 +889,7 @@ function appendChatMessage(box, speaker, message, style) {
   row.appendChild(bubble);
   box.appendChild(row);
   box.scrollTop = box.scrollHeight;
+  typesetMath(row);
 }
 
 function openGeminiApiSettings() {
@@ -931,6 +959,7 @@ function switchView(v) {
   if (v === 'home') renderHome();
   if (v === 'study') renderStudySetup();
   if (v === 'library') renderLibrary();
+  typesetMath(document.getElementById('view-' + v));
 }
 
 /* ==================== 1. HOME ==================== */
@@ -1008,6 +1037,7 @@ function renderHome() {
   document.getElementById('stepStat-record').textContent = `今日 ${todayMin}分`;
   document.getElementById('stepBar-record').style.width = Math.min(100, Math.round((todayMin / 120) * 100)) + '%';
   document.getElementById('stepCard-record').classList.toggle('done', todayMin > 0);
+  typesetMath(document.getElementById('view-home'));
 }
 
 function buildComprehensiveTeacherMessage(tc) {
@@ -1571,6 +1601,7 @@ function uploadStudyProblem(e) {
     const prev = document.getElementById('studyUploadedPreview');
     prev.style.display = 'block';
     prev.innerHTML = `<div style="margin-bottom:6px;">📷 質問画像：<strong>${escapeHtml(f.name)}</strong></div><img src="${dataUrl}" style="max-height:130px;border-radius:8px;">`;
+    typesetMath(prev);
     studyDraft = { subj, unit: `${subj}・演習単元`, cat: '言語化ノート', title: f.name.replace(/\.[^/.]+$/, ''), userExplanation: '' };
     startSocraticDialogue(tc, subj, 'アップロードされた問題');
   };
@@ -1588,6 +1619,7 @@ function loadSampleStudy() {
   const prev = document.getElementById('studyUploadedPreview');
   prev.style.display = 'block';
   prev.innerHTML = `📝 質問問題：<strong>双曲線 x²/4 - y²/5 = 1 と円 x² + y² = 1 の共通接線の方程式を求めよ。</strong>`;
+  typesetMath(prev);
   startSocraticDialogue(tc, '数学', '双曲線 x²/4 - y²/5 = 1 と円 x² + y² = 1 の共通接線の方程式を求める問題');
 }
 
@@ -1601,7 +1633,7 @@ async function startSocraticDialogue(tc, subj, topic) {
   studyRequestInFlight = true;
   appendChatMessage(box, `${tc.name}（${subj}・${tc.tone}）`, '問題を確認しています…');
   try {
-    const reply = await callGemini(studyConversation, `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。担当教科と口調ルール: ${tc.tone}。この口調を守り、学習者に答えをすぐ教えず、問題の条件を踏まえて最初の一手を自分で考えられるようソクラテス式に質問してください。`);
+    const reply = await callGemini(studyConversation, `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。担当教科と口調ルール: ${tc.tone}。この口調を守り、学習者に答えをすぐ教えず、問題の条件を踏まえて最初の一手を自分で考えられるようソクラテス式に質問してください。数式を書くときは必ず $ ... $ で囲むか、見やすい標準表記を使ってください。`);
     studyConversation.push({ role: 'model', parts: [{ text: reply }] });
     box.lastElementChild.remove();
     appendChatMessage(box, tc.name, reply);
@@ -1627,7 +1659,7 @@ async function sendStudyTurn() {
   studyConversation.push({ role: 'user', parts: [{ text: txt }] });
   studyRequestInFlight = true;
   try {
-    const reply = await callGemini(studyConversation, `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。担当教科と口調ルール: ${tc.tone}。学習者の説明に対し、答えを先回りして教えず、理解を促す質問や短い助言をしてください。十分に理解できた場合のみ理解できたことを伝え、ノート保存を案内してください。`);
+    const reply = await callGemini(studyConversation, `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。担当教科と口調ルール: ${tc.tone}。学習者の説明に対し、答えを先回りして教えず、理解を促す質問や短い助言をしてください。十分に理解できた場合のみ理解できたことを伝え、ノート保存を案内してください。数式を書くときは必ず $ ... $ で囲むか、見やすい標準表記を使ってください。`);
     studyConversation.push({ role: 'model', parts: [{ text: reply }] });
     appendChatMessage(box, tc.name, reply);
   } catch (error) {
@@ -2155,7 +2187,7 @@ function openAiDialogueQuizModal({ subj, title, question, modelAnswer, linkedNot
         `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。口調ルール: ${tc.tone}。
 確認テストのお題: ${question}
 模範解答（判定の参考）: ${modelAnswer}
-これまでの対話と生徒の回答を評価してください。語句の完全一致ではなく、模範解答の本質・重要な根拠を自分の言葉で説明できているかを判定します。核心を説明できていれば passed=true とし、短い称賛と理解できた点を reply に記してください。説明不足・誤りがあれば passed=false とし、答えを丸ごと教えず、次に考えるべき点を問う返信をしてください。返答は指定されたJSONだけにしてください。`,
+これまでの対話と生徒の回答を評価してください。語句の完全一致ではなく、模範解答の本質・重要な根拠を自分の言葉で説明できているかを判定します。核心を説明できていれば passed=true とし、短い称賛と理解できた点を reply に記してください。説明不足・誤りがあれば passed=false とし、答えを丸ごと教えず、次に考えるべき点を問う返信をしてください。返答は指定されたJSONだけにしてください。数式を書くときは必ず $ ... $ で囲むか、見やすい標準表記を使ってください。`,
         {
           type: 'OBJECT',
           properties: {
@@ -2707,6 +2739,7 @@ function openModal(html, large = false) {
   box.className = large ? 'modal-box fullscreen-test' : 'modal-box';
   box.innerHTML = html;
   document.getElementById('modalBg').classList.add('open');
+  typesetMath(box);
 }
 function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
 
