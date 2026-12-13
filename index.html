@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>STEADY-STADY | 制作 T.J</title>
+<title>STEADY-STUDY</title>
 <script>
 window.MathJax = {
   tex: {
@@ -59,7 +59,6 @@ window.MathJax = {
   }
   .brand-wrap { display: flex; align-items: baseline; gap: 7px; }
   .brand-title { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: var(--primary); }
-  .brand-credit { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
   .header-actions { display: flex; align-items: center; gap: 5px; }
   .pill-btn {
     background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
@@ -137,7 +136,7 @@ window.MathJax = {
   }
   .ig-speech.alert { border-color: var(--amber); background: rgba(251, 191, 36, 0.11); color: #fef3c7; }
   .ig-avatar {
-    width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid var(--primary);
+    width: 52px; height: 52px; border-radius: 50%; border: 2.5px solid var(--primary);
     background: var(--bg); overflow: hidden; display: flex; align-items: center; justify-content: center;
     font-weight: 900; font-size: 0.92rem; color: var(--primary);
   }
@@ -216,11 +215,14 @@ window.MathJax = {
   .msg.user { justify-content: flex-end; }
   .msg-bubble {
     background: var(--surface-2); border-left: 3px solid var(--primary);
-    padding: 9px 12px; border-radius: 12px; max-width: 88%;
+    padding: 9px 12px; border-radius: 12px; max-width: 88%; white-space: pre-wrap;
   }
   .msg.user .msg-bubble { background: var(--primary-dark); border-left: none; color: #fff; }
   .ai-diagram-box {
-    margin-top: 8px; background: #0c1424; border: 1px solid #334155; border-radius: 10px; padding: 8px;
+    margin-top: 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px;
+  }
+  .ai-diagram-box svg {
+    display: block; width: 100%; height: auto; max-height: 320px; margin: 0 auto;
   }
 
   /* 4-Choice Quiz Option Buttons */
@@ -349,8 +351,7 @@ window.MathJax = {
 
 <header class="app-header">
   <div class="brand-wrap">
-    <span class="brand-title">STEADY-STADY</span>
-    <span class="brand-credit">制作 T.J</span>
+    <span class="brand-title">STEADY-STUDY</span>
   </div>
   <div class="header-actions">
     <button class="pill-btn" onclick="openGeminiApiSettings()">🔑 APIキー設定</button>
@@ -873,6 +874,139 @@ async function callGemini(contents, systemInstruction, responseSchema) {
   return text;
 }
 
+function buildTeacherSystemInstruction(tc, subj, taskInstructions) {
+  const interactionCount = Number.isFinite(Number(tc.interactionCount))
+    ? Math.max(0, Number(tc.interactionCount))
+    : 0;
+  const characterStage = interactionCount < 3
+    ? '出会ったばかりです。設定された個性を控えめに表し、まず学習を助けてください。'
+    : interactionCount < 10
+      ? '何度か一緒に学んできました。性格や話し方を少しはっきり出し、自然な励ましや口癖を時折使ってください。'
+      : '長く一緒に学んでいる関係です。設定された性格をより一貫して表し、親しみのある声かけをしてください。ただし、会話履歴にない出来事や記憶は作らないでください。';
+  const teachingStyle = subj === '数学'
+    ? '条件を整理し、解法を小さな段階に分けて、各段階の理由を論理的に説明してください。'
+    : subj === '英語'
+      ? '短い具体例を交えて親しみやすく説明し、学習者の努力を自然に励ましてください。'
+      : '重要な用語や根拠を整理し、具体例を使いながら順序立てて説明してください。';
+  return [
+    `あなたは${subj}を担当するAI教師「${tc.name}」です。`,
+    '説明はわかりやすく、学習者への敬意を保ってください。話し方は次のユーザー設定を優先し、設定がなければ自然な「です・ます調」にしてください。',
+    `教え方の方針: ${teachingStyle}`,
+    `性格・話し方のユーザー設定: ${tc.tone || '特になし'}。指定された語尾や口癖は、丁寧語など別の語尾を後ろに足して変形せず、その形を尊重してください。たとえば語尾が「だよ」なら「だよですね」とせず、「だよ。」のように自然に終えてください。設定した口癖は会話に合わせて使い、毎回同じ形で連発しないでください。`,
+    `関係性の段階（これまでの成功した応答 ${interactionCount} 回）: ${characterStage}`,
+    '図形・グラフ・構造図を使った方が説明しやすい場合に限り、返信に ```svg ... ``` のコードブロックで幅320px・高さ240px程度の見やすいSVG図解を1つ含めてください。背景は白または透明とし、ダークテーマでも見やすい明るい色の線とラベル文字を使ってください。不要な場合は図解を付けないでください。SVGは自己完結した図形と文字だけで構成してください。',
+    '数式は $ ... $ で囲むか、見やすい標準表記にしてください。',
+    taskInstructions
+  ].join('\n');
+}
+
+function recordTeacherInteraction(tc) {
+  const teacher = tc.id && state.teachers.find(item => item.id === tc.id);
+  if (!teacher) return;
+  const currentCount = Number.isFinite(Number(teacher.interactionCount))
+    ? Math.max(0, Number(teacher.interactionCount))
+    : 0;
+  teacher.interactionCount = currentCount + 1;
+  saveState();
+}
+
+const SAFE_SVG_ELEMENTS = new Set([
+  'g', 'line', 'rect', 'circle', 'ellipse', 'polyline', 'polygon', 'path', 'text', 'tspan'
+]);
+const SAFE_SVG_ATTRIBUTES = new Set([
+  'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height',
+  'viewbox', 'points', 'd', 'fill', 'stroke', 'stroke-width', 'stroke-dasharray',
+  'stroke-linecap', 'stroke-linejoin', 'fill-opacity', 'stroke-opacity', 'opacity',
+  'font-size', 'font-weight', 'font-family', 'text-anchor', 'dominant-baseline'
+]);
+const SVG_NUMBER = '-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
+
+function isSafeSvgAttribute(name, value) {
+  if (!SAFE_SVG_ATTRIBUTES.has(name) || /url\s*\(|expression|javascript:/i.test(value)) return false;
+  if (['fill', 'stroke'].includes(name)) {
+    return /^(?:none|currentColor|transparent|#[\da-f]{3,8}|[a-z]{1,20}|rgba?\([\d.%\s,]+\)|hsla?\([\d.%\s,]+\))$/i.test(value);
+  }
+  if (['font-family'].includes(name)) return /^[\w "'-]{1,80}$/.test(value);
+  if (name === 'font-weight') return /^(?:normal|bold|[1-9]00)$/.test(value);
+  if (name === 'text-anchor') return /^(?:start|middle|end)$/.test(value);
+  if (name === 'dominant-baseline') return /^(?:auto|middle|central|hanging|alphabetic)$/.test(value);
+  if (name === 'stroke-linecap') return /^(?:butt|round|square)$/.test(value);
+  if (name === 'stroke-linejoin') return /^(?:miter|round|bevel)$/.test(value);
+  if (['d'].includes(name)) return /^[MmLlHhVvCcSsQqTtAaZz\d.eE+,\s-]+$/.test(value);
+  if (['points', 'stroke-dasharray'].includes(name)) {
+    return new RegExp(`^${SVG_NUMBER}(?:\\s*,?\\s*${SVG_NUMBER})*$`).test(value);
+  }
+  if (name === 'viewbox') return new RegExp(`^${SVG_NUMBER}(?:\\s*,?\\s*${SVG_NUMBER}){3}$`, 'i').test(value);
+  if (['opacity', 'fill-opacity', 'stroke-opacity'].includes(name)) {
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 && number <= 1;
+  }
+  if (name === 'font-size') return new RegExp(`^${SVG_NUMBER}(?:px)?$`).test(value) && parseFloat(value) > 0;
+  if (name === 'stroke-width') return new RegExp(`^${SVG_NUMBER}$`).test(value) && Number(value) >= 0;
+  return new RegExp(`^${SVG_NUMBER}$`).test(value);
+}
+
+function copySafeSvgNode(source, depth, count) {
+  if (depth > 20 || ++count.value > 3000) return null;
+  if (source.nodeType === Node.TEXT_NODE) return document.createTextNode(source.nodeValue);
+  if (source.nodeType !== Node.ELEMENT_NODE) return null;
+
+  const tag = source.localName.toLowerCase();
+  if (!SAFE_SVG_ELEMENTS.has(tag)) return null;
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  Array.from(source.attributes).forEach(attribute => {
+    const name = attribute.name.toLowerCase();
+    const value = attribute.value.trim();
+    if (isSafeSvgAttribute(name, value)) {
+      element.setAttribute(name === 'viewbox' ? 'viewBox' : name, value);
+    }
+  });
+  Array.from(source.childNodes).forEach(child => {
+    const safeChild = copySafeSvgNode(child, depth + 1, count);
+    if (safeChild) element.appendChild(safeChild);
+  });
+  return element;
+}
+
+function createSafeSvgCard(svgSource) {
+  if (svgSource.length > 50000) return null;
+  const parsed = new DOMParser().parseFromString(svgSource, 'image/svg+xml');
+  const source = parsed.documentElement;
+  if (source.localName.toLowerCase() !== 'svg' || parsed.querySelector('parsererror')) return null;
+
+  const viewBox = source.getAttribute('viewBox') || source.getAttribute('viewbox');
+  let dimensions;
+  if (viewBox) {
+    dimensions = viewBox.trim().split(/[\s,]+/).map(Number);
+    if (dimensions.length !== 4 || !dimensions.every(Number.isFinite) || dimensions[2] <= 0 || dimensions[3] <= 0) return null;
+  } else {
+    const readDimension = (value, fallback) => {
+      const match = value && value.trim().match(/^(\d+(?:\.\d*)?|\.\d+)(?:px)?$/i);
+      const dimension = match ? Number(match[1]) : NaN;
+      return Number.isFinite(dimension) && dimension > 0 && dimension <= 10000 ? dimension : fallback;
+    };
+    dimensions = [
+      0, 0,
+      readDimension(source.getAttribute('width'), 320),
+      readDimension(source.getAttribute('height'), 240)
+    ];
+  }
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', dimensions.join(' '));
+  const count = { value: 0 };
+  Array.from(source.childNodes).forEach(child => {
+    const safeChild = copySafeSvgNode(child, 0, count);
+    if (safeChild) svg.appendChild(safeChild);
+  });
+  if (!svg.childNodes.length || count.value > 3000) return null;
+
+  const card = document.createElement('div');
+  card.className = 'ai-diagram-box';
+  card.appendChild(svg);
+  return card;
+}
+
 function appendChatMessage(box, speaker, message, style) {
   const row = document.createElement('div');
   row.className = 'msg';
@@ -885,7 +1019,16 @@ function appendChatMessage(box, speaker, message, style) {
     bubble.appendChild(strong);
     bubble.appendChild(document.createElement('br'));
   }
-  bubble.appendChild(document.createTextNode(message));
+  const svgBlock = /```svg\s*([\s\S]*?)```/gi;
+  let lastIndex = 0;
+  let match;
+  while ((match = svgBlock.exec(message)) !== null) {
+    bubble.appendChild(document.createTextNode(message.slice(lastIndex, match.index)));
+    const diagram = createSafeSvgCard(match[1].trim());
+    bubble.appendChild(diagram || document.createTextNode(match[0]));
+    lastIndex = svgBlock.lastIndex;
+  }
+  bubble.appendChild(document.createTextNode(message.slice(lastIndex)));
   row.appendChild(bubble);
   box.appendChild(row);
   box.scrollTop = box.scrollHeight;
@@ -1052,18 +1195,18 @@ function buildComprehensiveTeacherMessage(tc) {
   if (pendingQuizzes.length > 0 && reviewParts.length === 0) reviewParts.push(`確認クイズ${pendingQuizzes.length}件`);
 
   const encourage = starredNotes.length > 0
-    ? `「${starredNotes[0].unit}」はしっかり定着してきてるから自信もって！`
-    : `毎日コツコツ積み上げてるのちゃんと見てるよ！`;
+    ? `「${starredNotes[0].unit}」は着実に定着しています。この調子で進めましょう。`
+    : '毎日の積み重ねが力になっています。無理のないペースで続けましょう。';
 
   if (reviewParts.length > 0) {
     return {
       hasAlert: true,
-      text: `要復習の【${reviewParts.join(' と ')}】が残ってるよ！今日中に片付けよう。${encourage}（口調:${tc.tone}）`
+      text: `要復習の【${reviewParts.join(' と ')}】があります。今日の学習で一つずつ確認しましょう。${encourage}`
     };
   }
   return {
     hasAlert: false,
-    text: `${tc.subj}の要復習タスクは今すべてクリア済み！素晴らしいペースだね。${encourage}`
+    text: `${tc.subj}の要復習タスクはすべて完了しています。よく取り組めていますね。${encourage}`
   };
 }
 
@@ -1169,7 +1312,7 @@ function openWeeklyTargetModal() {
 function openTeacherModal(id) {
   const isNew = !id;
   const tc = isNew
-    ? { id: '', name: '', subj: '数学', img: '', tone: '論理的で優しく励ましてくれる口調' }
+    ? { id: '', name: '', subj: '数学', img: '', tone: '論理的に段階を追って説明する' }
     : state.teachers.find(t => t.id === id);
 
   openModal(`
@@ -1191,8 +1334,8 @@ function openTeacherModal(id) {
         <input type="file" id="tcImgFile" accept="image/*" style="margin-top:4px;">
       </div>
       <div>
-        <label style="font-size:0.74rem;color:var(--muted);">性格・口調ルール</label>
-        <input type="text" id="tcToneIn" value="${tc.tone}" placeholder="例：関西弁でツッコミ多め / 厳しくも愛があるコーチ風">
+        <label style="font-size:0.74rem;color:var(--muted);">性格・話し方の設定（任意）</label>
+        <input type="text" id="tcToneIn" value="${tc.tone}" placeholder="例：面倒見のいい先輩 / 語尾は「だよ」">
       </div>
     </div>
     <div style="display:grid;grid-template-columns:${isNew ? '1fr 1fr' : '1fr 1fr 1fr'};gap:8px;">
@@ -1212,7 +1355,7 @@ function saveTeacher(id) {
 
   const commit = (imgData) => {
     if (!id) {
-      state.teachers.push({ id: 'tc_' + Date.now(), name, subj, img: imgData || '', tone });
+      state.teachers.push({ id: 'tc_' + Date.now(), name, subj, img: imgData || '', tone, interactionCount: 0 });
     } else {
       const target = state.teachers.find(t => t.id === id);
       if (target) {
@@ -1245,10 +1388,10 @@ function openTeacherChatModal(id) {
   openModal(`
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div class="ig-avatar" style="width:48px;height:48px;border-color:${subjColor(tc.subj)};">${tc.img ? `<img src="${tc.img}">` : tc.name.slice(0,2)}</div>
+        <div class="ig-avatar" style="width:56px;height:56px;border-color:${subjColor(tc.subj)};">${tc.img ? `<img src="${tc.img}">` : tc.name.slice(0,2)}</div>
         <div>
           <h3 style="margin:0;">${tc.name}（${tc.subj}担当）</h3>
-          <div style="font-size:0.72rem;color:var(--muted);">口調：${tc.tone}</div>
+          <div style="font-size:0.72rem;color:var(--muted);">性格・話し方：${tc.tone}</div>
         </div>
       </div>
       <button onclick="openTeacherModal('${tc.id}')" class="pill-btn">⚙️ 編集</button>
@@ -1631,9 +1774,10 @@ async function startSocraticDialogue(tc, subj, topic) {
   if (studyProblemImage) parts.push({ inlineData: studyProblemImage });
   studyConversation.push({ role: 'user', parts });
   studyRequestInFlight = true;
-  appendChatMessage(box, `${tc.name}（${subj}・${tc.tone}）`, '問題を確認しています…');
+  appendChatMessage(box, `${tc.name}（${subj}）`, '問題を確認しています…');
   try {
-    const reply = await callGemini(studyConversation, `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。担当教科と口調ルール: ${tc.tone}。この口調を守り、学習者に答えをすぐ教えず、問題の条件を踏まえて最初の一手を自分で考えられるようソクラテス式に質問してください。数式を書くときは必ず $ ... $ で囲むか、見やすい標準表記を使ってください。`);
+    const reply = await callGemini(studyConversation, buildTeacherSystemInstruction(tc, subj, '問題の条件を把握し、解法をすぐ明かさず、学習者が最初の一手を考えられるようソクラテス式の質問を一つしてください。'));
+    recordTeacherInteraction(tc);
     studyConversation.push({ role: 'model', parts: [{ text: reply }] });
     box.lastElementChild.remove();
     appendChatMessage(box, tc.name, reply);
@@ -1659,7 +1803,8 @@ async function sendStudyTurn() {
   studyConversation.push({ role: 'user', parts: [{ text: txt }] });
   studyRequestInFlight = true;
   try {
-    const reply = await callGemini(studyConversation, `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。担当教科と口調ルール: ${tc.tone}。学習者の説明に対し、答えを先回りして教えず、理解を促す質問や短い助言をしてください。十分に理解できた場合のみ理解できたことを伝え、ノート保存を案内してください。数式を書くときは必ず $ ... $ で囲むか、見やすい標準表記を使ってください。`);
+    const reply = await callGemini(studyConversation, buildTeacherSystemInstruction(tc, subj, '学習者の説明を踏まえて、答えを先回りして教えず、理解を促す質問や短い助言をしてください。十分に理解できた場合のみ理解できたことを伝え、ノート保存を案内してください。'));
+    recordTeacherInteraction(tc);
     studyConversation.push({ role: 'model', parts: [{ text: reply }] });
     appendChatMessage(box, tc.name, reply);
   } catch (error) {
@@ -2141,7 +2286,7 @@ function openAiDialogueQuizModal({ subj, title, question, modelAnswer, linkedNot
       <div class="msg">
         <div class="msg-bubble" style="border-left-color:${col};">
           <strong>${escapeHtml(tc.name)}（${escapeHtml(tc.tone)}）：</strong><br>
-          暗記じゃなくて「理屈が本当に分かっているか」を対話で確かめるよ！<br>
+          暗記ではなく「理屈が理解できているか」を対話で一緒に確認していきましょう。<br>
           <div style="margin-top:6px;padding:8px;background:#0c1424;border-radius:8px;color:#e0f2fe;">
             <strong>【お題】</strong>${escapeHtml(question)}
           </div>
@@ -2184,10 +2329,9 @@ function openAiDialogueQuizModal({ subj, title, question, modelAnswer, linkedNot
     requestInFlight = true;
     try {
       const resultText = await callGemini(dialogueHistory,
-        `あなたは担当教科が「${subj}」のAI先生「${tc.name}」です。口調ルール: ${tc.tone}。
-確認テストのお題: ${question}
+        `${buildTeacherSystemInstruction(tc, subj, `確認テストのお題: ${question}
 模範解答（判定の参考）: ${modelAnswer}
-これまでの対話と生徒の回答を評価してください。語句の完全一致ではなく、模範解答の本質・重要な根拠を自分の言葉で説明できているかを判定します。核心を説明できていれば passed=true とし、短い称賛と理解できた点を reply に記してください。説明不足・誤りがあれば passed=false とし、答えを丸ごと教えず、次に考えるべき点を問う返信をしてください。返答は指定されたJSONだけにしてください。数式を書くときは必ず $ ... $ で囲むか、見やすい標準表記を使ってください。`,
+これまでの対話と生徒の回答を評価してください。語句の完全一致ではなく、模範解答の本質・重要な根拠を自分の言葉で説明できているかを判定します。核心を説明できていれば passed=true とし、短い称賛と理解できた点を reply に記してください。説明不足・誤りがあれば passed=false とし、答えを丸ごと教えず、次に考えるべき点を問う返信をしてください。図解が必要な場合は、JSONのreply文字列の中にSVGコードブロックを含めてください。返答は指定されたJSONだけにしてください。`)}`,
         {
           type: 'OBJECT',
           properties: {
@@ -2205,6 +2349,7 @@ function openAiDialogueQuizModal({ subj, title, question, modelAnswer, linkedNot
       if (!verdict || typeof verdict.passed !== 'boolean' || typeof verdict.reply !== 'string' || !verdict.reply.trim()) {
         throw new Error('Geminiの判定JSONに必要な項目がありません。もう一度送信してください。');
       }
+      recordTeacherInteraction(tc);
       dialogueHistory.push({ role: 'model', parts: [{ text: resultText }] });
       appendChatMessage(box, `${tc.name}の判定${verdict.passed ? '：🎉 合格' : '：🔄 もう一歩'}`, verdict.reply, `border-left-color:${verdict.passed ? 'var(--green)' : 'var(--amber)'}`);
       if (verdict.passed) window.applyAiDialogueVerdict(true);
@@ -2724,7 +2869,7 @@ function openBackupModal() {
 function exportJSON() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.download = `STEADY-STADY_${todayStr(0)}.json`;
+  a.download = `STEADY-STUDY_${todayStr(0)}.json`;
   a.click();
 }
 function importJSON(e) {
