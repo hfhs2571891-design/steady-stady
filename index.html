@@ -293,6 +293,13 @@ window.MathJax = {
   }
 
   .book-ref-link { color: var(--amber); text-decoration: underline; cursor: pointer; font-weight: 800; }
+  .book-item-highlight {
+    animation: book-item-glow 2.8s ease-out;
+  }
+  @keyframes book-item-glow {
+    0%, 35% { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(251,191,36,0.5), 0 0 22px rgba(251,191,36,0.55); }
+    100% { border-color: var(--border); box-shadow: none; }
+  }
 
   /* Bottom 5-Tab Nav */
   .bottom-nav {
@@ -656,8 +663,8 @@ function todayStr(offset = 0) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-const SUBJECTS = ['英語', '数学', '国語', '物理', '化学', '地理', '情報'];
-const SUBJ_ICONS = { '英語': '🔤', '数学': '📐', '国語': '📜', '物理': '⚡', '化学': '🧪', '地理': '🌍', '情報': '💻', '全教科': '🎯' };
+const SUBJECTS = ['英語', '数学', '国語', '物理', '化学', '生物', '地理', '情報'];
+const SUBJ_ICONS = { '英語': '🔤', '数学': '📐', '国語': '📜', '物理': '⚡', '化学': '🧪', '生物': '🧬', '地理': '🌍', '情報': '💻', '全教科': '🎯' };
 
 const DISTINCT_PALETTE = [
   { hex: '#38bdf8', name: 'スカイブルー' },
@@ -678,6 +685,7 @@ const DEFAULT_SUBJECT_COLORS = {
   '国語': '#fbbf24',
   '物理': '#a78bfa',
   '化学': '#34d399',
+  '生物': '#2dd4bf',
   '地理': '#fb923c',
   '情報': '#f472b6'
 };
@@ -725,6 +733,11 @@ const DEFAULT_STATE = {
     '化学': [
       { id: 'bk_ch_1', name: '公式・定理・処理辞典', items: [
         { id: 'cf1', term: '理想気体の状態方程式', enAudio: '', meaning: 'PV = nRT', detail: '単位系を揃えること（P[Pa], V[L], T[K]）。', nextReview: todayStr(1), wrongCount: 0 }
+      ]}
+    ],
+    '生物': [
+      { id: 'bk_bi_1', name: '重要用語・概念BOOK', items: [
+        { id: 'bi1', term: 'DNAの半保存的複製', enAudio: '', meaning: '複製後のDNAは、親鎖1本と新生鎖1本からなる。', detail: '各親鎖が鋳型となって相補的な新生鎖が合成される。', nextReview: todayStr(1), wrongCount: 0 }
       ]}
     ],
     '地理': [
@@ -1046,7 +1059,7 @@ function openGeminiApiSettings() {
       <button onclick="saveGeminiApiKey()" style="flex:1;background:var(--primary);color:#07101d;padding:9px;">保存</button>
     </div>
     <button onclick="removeGeminiApiKey()" style="width:100%;margin-top:8px;background:rgba(248,113,113,0.15);color:var(--red);padding:8px;">保存済みキーを削除</button>
-  `);
+  `, false, true);
   window.saveGeminiApiKey = () => {
     const key = document.getElementById('geminiApiKeyInput').value.trim();
     if (!key) return alert('APIキーを入力してください。削除する場合は「保存済みキーを削除」を押してください。');
@@ -1250,7 +1263,7 @@ function openSubjectColorModal() {
       }).join('')}
     </div>
     <button onclick="closeModal();renderHome();renderLibrary();" style="width:100%;background:var(--primary);color:#07101d;padding:10px;">完了して全画面に反映</button>
-  `);
+  `, false, true);
 
   window.setSubjColor = (s, newHex) => {
     const norm = newHex.toLowerCase();
@@ -1295,7 +1308,7 @@ function openWeeklyTargetModal() {
       <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
       <button onclick="saveWeeklyTarget()" style="background:var(--green);color:#07101d;padding:10px;">目標時間を保存</button>
     </div>
-  `);
+  `, false, true);
 
   window.updateWeekTargetSlider = (val) => {
     window._tempWeekMin = val;
@@ -1343,7 +1356,7 @@ function openTeacherModal(id) {
       ${!isNew ? `<button onclick="deleteTeacher('${tc.id}')" style="background:rgba(248,113,113,0.2);color:var(--red);border:1px solid var(--red);padding:10px;">削除</button>` : ''}
       <button onclick="saveTeacher('${id || ''}')" style="background:var(--primary);color:#07101d;padding:10px;">保存</button>
     </div>
-  `);
+  `, false, true);
 }
 
 function saveTeacher(id) {
@@ -1403,7 +1416,7 @@ function openTeacherChatModal(id) {
       <button onclick="closeModal();switchView('study');" style="background:var(--primary);color:#07101d;padding:10px;">🖥️ この先生とスタディへ</button>
       <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">閉じる</button>
     </div>
-  `);
+  `, false, true);
 }
 
 /* ==================== MEMORIZATION DOJO: SUBJECT HOME + PROGRESS + 4-CHOICE ==================== */
@@ -1476,7 +1489,7 @@ function openMemorizationDojoHome() {
         }).join('')}
       </div>
     </div>
-  `, true);
+  `, true, true);
 }
 
 function startMemorizationDojo(filterSubj = 'ALL') {
@@ -1692,7 +1705,7 @@ function openCurrentStatusModal() {
         `;
       }).join('')}
     </div>
-  `, true);
+  `, true, true);
 
   window.jumpToNoteFromStatus = (noteId) => {
     const n = state.notes.find(x => x.id === noteId);
@@ -1817,50 +1830,341 @@ async function sendStudyTurn() {
 function openSaveNoteDialog() {
   if (!studyDraft) return alert('先に問題を選んでAI先生とやり取りを行ってください。');
   openModal(`
-    <h3 style="margin-top:0;">⭐ ライブラリの「ノート」へ登録</h3>
+    <h3 style="margin-top:0;">⭐ 学習内容を分析して保存</h3>
+    <p style="font-size:0.78rem;color:var(--muted);">
+      会話全体（アップロード画像を含む）を分析し、重要ポイントノート・画像なしで解ける確認テスト・未定着知識のブック登録をまとめて作成します。
+    </p>
     <div style="display:grid;gap:10px;margin-bottom:12px;">
       <div>
         <label style="font-size:0.74rem;color:var(--muted);">単元名</label>
-        <input type="text" id="svNoteUnit" value="${studyDraft.unit}">
+        <input type="text" id="svNoteUnit" value="${escapeHtml(studyDraft.unit)}">
       </div>
       <div>
         <label style="font-size:0.74rem;color:var(--muted);">カテゴリ（例：長文 / 英作文 / 二次曲線）</label>
-        <input type="text" id="svNoteCat" value="${studyDraft.cat}">
+        <input type="text" id="svNoteCat" value="${escapeHtml(studyDraft.cat)}">
       </div>
       <div>
         <label style="font-size:0.74rem;color:var(--muted);">問題のタイトル</label>
-        <input type="text" id="svNoteTitle" value="${studyDraft.title}">
-      </div>
-      <div>
-        <label style="font-size:0.74rem;color:var(--muted);">理屈・導出過程（[[用語名]] でブック解説と自動リンク）</label>
-        <textarea id="svNoteBody" rows="3">${studyDraft.userExplanation || '公式の導出と処理手順を言語化。'}</textarea>
+        <input type="text" id="svNoteTitle" value="${escapeHtml(studyDraft.title)}">
       </div>
     </div>
+    <div id="studySaveStatus" role="status" style="display:none;font-size:0.8rem;padding:9px;border-radius:9px;margin-bottom:10px;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
-      <button onclick="confirmSaveNote()" style="background:var(--green);color:#07101d;padding:10px;">⭐ 保存する</button>
+      <button id="confirmSaveNoteButton" onclick="confirmSaveNote()" style="background:var(--green);color:#07101d;padding:10px;">⭐ 分析して保存</button>
     </div>
   `);
 
-  window.confirmSaveNote = () => {
-    state.notes.unshift({
-      id: 'nt_' + Date.now(),
-      subj: studyDraft.subj,
-      unit: document.getElementById('svNoteUnit').value.trim() || '一般単元',
-      cat: document.getElementById('svNoteCat').value.trim() || '重要理屈',
-      title: document.getElementById('svNoteTitle').value.trim() || '言語化ノート',
-      date: todayStr(0),
-      star: true,
-      body: document.getElementById('svNoteBody').value.trim(),
-      quizQ: `【確認】${document.getElementById('svNoteTitle').value.trim()} の処理の根拠を自分の言葉で説明せよ。`,
-      quizA: document.getElementById('svNoteBody').value.trim()
-    });
-    state.todayStudyCount = (state.todayStudyCount || 0) + 1;
-    saveState(); closeModal();
-    curLibSubj = studyDraft.subj;
+  window.confirmSaveNote = async () => {
+    const button = document.getElementById('confirmSaveNoteButton');
+    const status = document.getElementById('studySaveStatus');
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'AIが会話を分析しています…';
+    status.style.display = 'block';
+    status.style.color = 'var(--primary)';
+    status.style.background = 'rgba(56,189,248,0.1)';
+    status.textContent = '重要ポイント・確認テスト・未定着知識を作成しています。';
+
+    const showSaveError = error => {
+      console.error('Study analysis or save failed:', error);
+      button.disabled = false;
+      button.textContent = '再試行';
+      status.style.color = 'var(--red)';
+      status.style.background = 'rgba(248,113,113,0.12)';
+      status.textContent = `保存できませんでした。${error.message || '予期しないエラーが発生しました。'} 会話データは保持されています。`;
+    };
+    let analysis;
+    try {
+      analysis = await analyzeStudyConversation();
+    } catch (error) {
+      showSaveError(error);
+      return;
+    }
+
+    const previousState = JSON.parse(JSON.stringify(state));
+    const subj = studyDraft.subj;
+    const title = document.getElementById('svNoteTitle').value.trim() || '言語化ノート';
+    const unit = document.getElementById('svNoteUnit').value.trim() || analysis.theme || '一般単元';
+    const cat = document.getElementById('svNoteCat').value.trim() || '重要理屈';
+    const noteId = 'nt_' + Date.now();
+    const transcript = document.getElementById('studyChatBox').innerText.trim();
+    let knowledgeLinks;
+    let quiz;
+    try {
+      knowledgeLinks = registerStudyKnowledge(subj, analysis.knowledge);
+      const noteBody = [
+        `【学習テーマ・単元】\n${analysis.theme || unit}`,
+        `【重要公式・ルール・核心ポイント】\n${analysis.keyPoints.map(point => `・${point}`).join('\n')}`,
+        `【つまずいた点と解決のコツ】\n${analysis.stumbles}`
+      ].join('\n\n');
+      quiz = analysis.quiz.map((question, index) => ({
+        id: `cq_${Date.now()}_${index}`,
+        quizKind: 'study_4choice',
+        subj,
+        title: `【確認テスト】${title} ${index + 1}`,
+        linkedNoteId: noteId,
+        q: question.question,
+        choices: question.choices,
+        correctIndex: question.correctIndex,
+        explanation: question.explanation
+      }));
+      state.notes.unshift({
+        id: noteId, subj, unit, cat, title, date: todayStr(0), star: true,
+        body: noteBody,
+        transcript,
+        diagrams: extractStudyDiagrams(),
+        bookLinks: knowledgeLinks,
+        quizQ: quiz[0].q,
+        quizA: `${quiz[0].choices[quiz[0].correctIndex]}\n${quiz[0].explanation}`
+      });
+      state.checkQuizzes.unshift(...quiz);
+      state.tasks.unshift(...quiz.map((question, index) => ({
+        id: `tk_${question.id}_${index}`,
+        type: 'ai',
+        subj,
+        title: question.title,
+        targetMode: 'quiz',
+        targetId: question.id
+      })));
+      state.unreadBadges.tasks = true;
+      state.todayStudyCount = (state.todayStudyCount || 0) + 1;
+      saveState();
+    } catch (error) {
+      state = previousState;
+      showSaveError(error);
+      return;
+    }
+    studyDraft = null;
+    studyProblemImage = null;
+    studyConversation = [];
+    document.getElementById('studyChatBox').innerHTML = '';
+    const preview = document.getElementById('studyUploadedPreview');
+    preview.innerHTML = '';
+    preview.style.display = 'none';
+    closeModal();
+    curLibSubj = subj;
     switchLibMode('note');
     switchView('library');
+    renderLibNotes();
+    showStudySaveSummary(knowledgeLinks, quiz.length);
   };
+}
+
+const STUDY_ANALYSIS_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    theme: { type: 'STRING' },
+    keyPoints: { type: 'ARRAY', items: { type: 'STRING' } },
+    stumbles: { type: 'STRING' },
+    quiz: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          question: { type: 'STRING' },
+          choices: { type: 'ARRAY', items: { type: 'STRING' } },
+          correctIndex: { type: 'INTEGER' },
+          explanation: { type: 'STRING' }
+        },
+        required: ['question', 'choices', 'correctIndex', 'explanation']
+      }
+    },
+    knowledge: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          category: { type: 'STRING' },
+          term: { type: 'STRING' },
+          meaning: { type: 'STRING' },
+          detail: { type: 'STRING' },
+          enAudio: { type: 'STRING' }
+        },
+        required: ['category', 'term', 'meaning', 'detail', 'enAudio']
+      }
+    }
+  },
+  required: ['theme', 'keyPoints', 'stumbles', 'quiz', 'knowledge']
+};
+
+async function analyzeStudyConversation() {
+  if (!studyConversation.length) throw new Error('分析できる会話がありません。');
+  const prompt = [
+    `教科: ${studyDraft.subj}`,
+    `学習者が指定した単元: ${document.getElementById('svNoteUnit').value.trim()}`,
+    `問題タイトル: ${document.getElementById('svNoteTitle').value.trim()}`,
+    'この会話全体と添付画像の内容を根拠に、JSONスキーマに従って学習記録を作成してください。',
+    'ノート: themeはテーマ・単元名、keyPointsは重要公式・ルール・核心ポイントを簡潔な箇条書きにできる要点、stumblesは会話で見えたつまずきと解決のコツ。推測で会話にない情報を補わないこと。',
+    '数式は必ず $...$ または \\(...\\) で囲み、指数・添字を正しいLaTeX表記にすること（例: $x^2$, $x_1$, $x x_1$）。掛け算は必要に応じて \\cdot を使い、末尾に _ や ^ だけが残る不完全な表記を出さないこと。',
+    '確認テスト: 本質的理解・公式の適用・重要知識を問う3〜5問。各問は画像を見なくても問題文だけで条件・数値・状況が完全に分かる独立問題にすること。「上の図」「写真の(1)」など画像参照は禁止。各問は問題文、4つの選択肢、正解の選択肢番号(0〜3)、正解理由と誤答になりやすい点も分かる丁寧な解説を含めること。',
+    `未定着知識: 生徒が会話中に知らなかった、誤用した、思い出せなかったと確認できる知識だけを抽出。理解済みの知識や会話に出ただけの知識は含めない。知識は一件ずつ短い表面(term)と核心の意味・定義(meaning)、短い使い方・例(detail)に整える。会話文や長文を登録しない。`,
+    `分類: 英語は「英単語」「英熟語」「英文法」のいずれか、数学は「公式・定理」「解法パターン」のいずれか、物理・化学・生物は「公式・定理」「重要用語・概念」のいずれか、国語は「古文単語・文法」「重要語句・概念」のいずれか、地理は「重要用語・データ」「解法パターン」のいずれか、情報は「重要用語」「アルゴリズム・解法」のいずれかに分類する。英語の項目ではenAudioに読み上げ可能な英語表記を入れ、それ以外は空文字にする。該当する未定着知識がなければknowledgeは空配列にする。`
+  ].join('\n');
+  const analysisContents = studyConversation.map(turn => ({ ...turn, parts: [...turn.parts] }));
+  const finalTurn = analysisContents[analysisContents.length - 1];
+  const analysisRequest = { text: '以上の学習会話を分析し、指定されたJSON形式の結果だけを返してください。' };
+  if (finalTurn.role === 'user') {
+    finalTurn.parts.push(analysisRequest);
+  } else {
+    analysisContents.push({ role: 'user', parts: [analysisRequest] });
+  }
+  const response = await callGemini(analysisContents, prompt, STUDY_ANALYSIS_SCHEMA);
+  let result;
+  try {
+    result = JSON.parse(response);
+  } catch (error) {
+    throw new Error('AIの分析結果を読み取れませんでした。もう一度お試しください。');
+  }
+  return validateStudyAnalysis(result);
+}
+
+function extractStudyDiagrams() {
+  const diagrams = [];
+  studyConversation.forEach(turn => {
+    if (turn.role !== 'model') return;
+    (turn.parts || []).forEach(part => {
+      if (!part || typeof part.text !== 'string') return;
+      const svgBlocks = /```svg\s*([\s\S]*?)```/gi;
+      let match;
+      while ((match = svgBlocks.exec(part.text)) !== null) {
+        const safeCard = createSafeSvgCard(match[1].trim());
+        const svg = safeCard && safeCard.querySelector('svg');
+        if (!svg) continue;
+        const serialized = new XMLSerializer().serializeToString(svg);
+        if (!diagrams.includes(serialized)) diagrams.push(serialized);
+      }
+    });
+  });
+  return diagrams;
+}
+
+function validateStudyAnalysis(result) {
+  if (!result || typeof result !== 'object' ||
+      typeof result.theme !== 'string' || typeof result.stumbles !== 'string' ||
+      !Array.isArray(result.keyPoints) || !Array.isArray(result.quiz) ||
+      !Array.isArray(result.knowledge)) {
+    throw new Error('AIの分析結果が必要な形式ではありません。もう一度お試しください。');
+  }
+  if (result.keyPoints.length === 0 || result.keyPoints.some(point => typeof point !== 'string' || !point.trim())) {
+    throw new Error('重要ポイントを作成できませんでした。会話を続けてから再試行してください。');
+  }
+  if (result.quiz.length < 3 || result.quiz.length > 5) {
+    throw new Error('確認テストを3〜5問の形式で作成できませんでした。もう一度お試しください。');
+  }
+  result.quiz.forEach((question, index) => {
+    if (!question || typeof question.question !== 'string' || !question.question.trim() ||
+        !Array.isArray(question.choices) || question.choices.length !== 4 ||
+        question.choices.some(choice => typeof choice !== 'string' || !choice.trim()) ||
+        !Number.isInteger(question.correctIndex) || question.correctIndex < 0 || question.correctIndex > 3 ||
+        typeof question.explanation !== 'string' || !question.explanation.trim()) {
+      throw new Error(`確認テスト${index + 1}の形式が不完全です。もう一度お試しください。`);
+    }
+    if (/(?:上の|次の|この)\s*(?:図|グラフ|写真|画像)(?:を見て|を|の|に|から)|写真の|画像の|図を見て|グラフを見て/.test(question.question)) {
+      throw new Error(`確認テスト${index + 1}が画像を前提にしています。独立した問題を作成できるよう再試行してください。`);
+    }
+  });
+  result.knowledge.forEach((item, index) => {
+    if (!item || typeof item.category !== 'string' || !item.category.trim() ||
+        typeof item.term !== 'string' || !item.term.trim() ||
+        typeof item.meaning !== 'string' || !item.meaning.trim() ||
+        typeof item.detail !== 'string' || typeof item.enAudio !== 'string') {
+      throw new Error(`未定着知識${index + 1}の形式が不完全です。もう一度お試しください。`);
+    }
+  });
+  result.theme = result.theme.trim();
+  result.stumbles = result.stumbles.trim() || '会話中に明確なつまずきは確認されませんでした。';
+  result.keyPoints = result.keyPoints.map(point => point.trim());
+  return result;
+}
+
+function normalizeStudyKnowledgeCategory(subj, category) {
+  const label = category.trim();
+  if (subj === '英語') {
+    if (/熟語|idiom|phrase/i.test(label)) return '英熟語';
+    if (/文法|構文|grammar|syntax/i.test(label)) return '英文法';
+    return '英単語';
+  }
+  if (subj === '数学') return /解法|パターン|solution/i.test(label) ? '解法パターン' : '公式・定理';
+  if (subj === '物理' || subj === '化学' || subj === '生物') {
+    return /公式|定理|formula|theorem/i.test(label) ? '公式・定理' : '重要用語・概念';
+  }
+  if (subj === '国語') {
+    return /古文|文法|単語/i.test(label) ? '古文単語・文法' : '重要語句・概念';
+  }
+  if (subj === '地理') return /解法|パターン/i.test(label) ? '解法パターン' : '重要用語・データ';
+  if (subj === '情報') return /アルゴリズム|解法/i.test(label) ? 'アルゴリズム・解法' : '重要用語';
+  return label;
+}
+
+function findStudyKnowledgeBook(subj, category) {
+  if (!state.books) state.books = {};
+  if (!Array.isArray(state.books[subj])) state.books[subj] = [];
+  const aliases = {
+    '英単語': ['単語', '語彙', 'vocab'],
+    '英熟語': ['熟語', 'idiom', 'phrase'],
+    '英文法': ['文法', '構文', 'grammar', 'syntax'],
+    '公式・定理': ['公式', '定理'],
+    '解法パターン': ['解法', 'パターン'],
+    '重要用語・概念': ['用語', '概念'],
+    '古文単語・文法': ['古文単語', '文法'],
+    '重要語句・概念': ['重要語句', '概念'],
+    '重要用語・データ': ['重要用語', 'データ'],
+    '重要用語': ['重要用語', '用語'],
+    'アルゴリズム・解法': ['アルゴリズム', '解法']
+  };
+  const tokens = aliases[category] || [category];
+  return state.books[subj].find(book =>
+    tokens.some(token => book.name.toLowerCase().includes(token.toLowerCase()))
+  ) || (() => {
+    const book = { id: 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: category, items: [] };
+    state.books[subj].push(book);
+    return book;
+  })();
+}
+
+function registerStudyKnowledge(subj, knowledge) {
+  return knowledge.map((entry, index) => {
+    const category = normalizeStudyKnowledgeCategory(subj, entry.category);
+    const book = findStudyKnowledgeBook(subj, category);
+    let item = book.items.find(existing => existing.term.trim().toLowerCase() === entry.term.trim().toLowerCase());
+    const added = !item;
+    if (!item) {
+      const enAudio = subj === '英語' && isSafeEnglishAudio(entry.enAudio) ? entry.enAudio.trim() : '';
+      item = {
+        id: `it_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`,
+        term: entry.term.trim(),
+        enAudio,
+        meaning: entry.meaning.trim(),
+        detail: entry.detail.trim(),
+        nextReview: todayStr(0),
+        wrongCount: 0
+      };
+      book.items.push(item);
+    }
+    return { subj, category, bookId: book.id, bookName: book.name, itemId: item.id, term: item.term, added };
+  });
+}
+
+function showStudySaveSummary(links, quizCount) {
+  const added = links.filter(link => link.added);
+  const savedQuizMessage = `確認テスト${quizCount}問と学習ノートを保存しました。`;
+  let message;
+  if (!added.length) {
+    message = links.length
+      ? `${savedQuizMessage}抽出項目はすでに該当ブックに登録済みです。`
+      : `${savedQuizMessage}今回、新たに登録する未定着知識はありませんでした。`;
+  } else {
+    const grouped = {};
+    added.forEach(link => {
+      if (!grouped[link.bookName]) grouped[link.bookName] = [];
+      grouped[link.bookName].push(link.term);
+    });
+    message = `${savedQuizMessage}${Object.entries(grouped).map(([bookName, terms]) =>
+      `${terms.map(term => `「${term}」`).join('と')}の計${terms.length}件を『${bookName}』ブックに自動追加しました`
+    ).join(' ／ ')}`;
+  }
+  playCheckSuccessAnim(message);
 }
 
 /* ==================== 3. LIBRARY ==================== */
@@ -1892,6 +2196,7 @@ function renderLibrary() {
 
 function selectLibSubj(s) {
   curLibSubj = s;
+  if (!Array.isArray(state.books[s])) state.books[s] = [];
   const list = state.books[s] || [];
   curBookId = list[0] ? list[0].id : '';
   renderLibrary();
@@ -1936,13 +2241,13 @@ function renderLibBooks(highlightTerm = null) {
     ${book.items.map(it => {
       const canSpeak = curLibSubj === '英語' && isSafeEnglishAudio(it.enAudio);
       return `
-        <div class="card" style="padding:11px;margin-bottom:8px;border-left:4px solid ${col};${highlightTerm === it.term ? 'border:2px solid var(--amber);' : ''}">
+        <div class="card" id="bookItem-${escapeHtml(it.id)}" style="padding:11px;margin-bottom:8px;border-left:4px solid ${col};${highlightTerm === it.term ? 'border:2px solid var(--amber);' : ''}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong style="font-size:1rem;color:${col};">${it.term}</strong>
+            <strong style="font-size:1rem;color:${col};">${escapeHtml(it.term)}</strong>
             ${canSpeak ? `<button onclick="speakSafeEnglish('${it.enAudio.replace(/'/g,"\\'")}')" style="background:rgba(56,189,248,0.16);color:#bae6fd;padding:4px 10px;font-size:0.75rem;">🔊 英語音声を聞く</button>` : ''}
           </div>
-          <div style="font-weight:700;font-size:0.88rem;margin:4px 0;">${it.meaning}</div>
-          <div style="font-size:0.8rem;color:var(--muted);">${it.detail}</div>
+          <div style="font-weight:700;font-size:0.88rem;margin:4px 0;">${escapeHtml(it.meaning)}</div>
+          <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(it.detail)}</div>
         </div>
       `;
     }).join('')}
@@ -2071,8 +2376,8 @@ function renderLibNotes() {
   const uSel = document.getElementById('filterNoteUnit');
   const cSel = document.getElementById('filterNoteCat');
   const curU = uSel.value, curC = cSel.value;
-  uSel.innerHTML = `<option value="all">単元：すべて</option>` + units.map(u => `<option value="${u}" ${u===curU?'selected':''}>${u}</option>`).join('');
-  cSel.innerHTML = `<option value="all">カテゴリ：すべて</option>` + cats.map(c => `<option value="${c}" ${c===curC?'selected':''}>${c}</option>`).join('');
+  uSel.innerHTML = `<option value="all">単元：すべて</option>` + units.map(u => `<option value="${escapeHtml(u)}" ${u===curU?'selected':''}>${escapeHtml(u)}</option>`).join('');
+  cSel.innerHTML = `<option value="all">カテゴリ：すべて</option>` + cats.map(c => `<option value="${escapeHtml(c)}" ${c===curC?'selected':''}>${escapeHtml(c)}</option>`).join('');
 
   const starF = document.getElementById('filterNoteStar').value;
   const dateF = document.getElementById('filterNoteDate').value;
@@ -2087,49 +2392,120 @@ function renderLibNotes() {
 
   filtered.sort((a, b) => dateF === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
 
-  const formatLinkedBody = (text) => {
-    return text.replace(/\[\[([^\]]+)\]\]/g, (_, term) =>
-      `<span class="book-ref-link" onclick="jumpToBookTerm('${term.replace(/'/g,"\\'")}')">📖 ${term}</span>`
-    );
-  };
+  const formatLinkedBody = text => text.split(/(\[\[[^\]]+\]\])/g).map(part => {
+    if (part.startsWith('[[') && part.endsWith(']]')) {
+      const term = part.slice(2, -2);
+      const encodedTerm = encodeURIComponent(term).replace(/'/g, '%27');
+      return `<span class="book-ref-link" onclick="jumpToBookTerm(decodeURIComponent('${encodedTerm}'))">📖 ${escapeHtml(term)}</span>`;
+    }
+    return escapeHtml(wrapBareNoteMath(part)).replace(/\n/g, '<br>');
+  }).join('');
 
-  document.getElementById('noteItemsList').innerHTML = filtered.map(n => `
+  const noteItemsList = document.getElementById('noteItemsList');
+  if (window.MathJax && typeof window.MathJax.typesetClear === 'function') {
+    window.MathJax.typesetClear([noteItemsList]);
+  }
+  noteItemsList.innerHTML = filtered.map((n, noteIndex) => `
     <div class="card" style="padding:12px;margin-bottom:10px;border-left:5px solid ${n.star ? col : 'var(--red)'};">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
         <div>
-          <span class="tag" style="color:${col};border-color:${col};">${n.unit}</span>
-          <span class="tag">${n.cat}</span>
-          <span style="font-size:0.72rem;color:var(--muted);">初回取組日: ${n.date}</span>
+          <span class="tag" style="color:${col};border-color:${col};">${escapeHtml(n.unit)}</span>
+          <span class="tag">${escapeHtml(n.cat)}</span>
+          <span style="font-size:0.72rem;color:var(--muted);">初回取組日: ${escapeHtml(n.date)}</span>
         </div>
         <span style="font-weight:800;font-size:0.86rem;color:${n.star ? 'var(--amber)' : 'var(--red)'};">
           ${n.star ? '⭐ 理解済' : '☆ ⭐︎消失（つまずき再復習）'}
         </span>
       </div>
-      <div style="font-size:1rem;font-weight:800;margin-bottom:6px;">『${n.title}』</div>
+      <div style="font-size:1rem;font-weight:800;margin-bottom:6px;">『${escapeHtml(n.title)}』</div>
       <div style="background:var(--bg);padding:10px;border-radius:10px;font-size:0.85rem;line-height:1.65;margin-bottom:8px;">
         ${formatLinkedBody(n.body)}
       </div>
+      ${(n.diagrams || []).length ? `
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:9px;">
+          <strong style="font-size:0.82rem;color:var(--primary);">🖼️ AI先生の図解</strong>
+          <div id="noteDiagrams-${noteIndex}" style="display:grid;gap:8px;margin-top:8px;"></div>
+        </div>
+      ` : ''}
+      ${(n.bookLinks || []).length ? `
+        <div style="background:rgba(56,189,248,0.07);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:9px;">
+          <strong style="font-size:0.82rem;color:var(--primary);">📘 この授業でブックに追加された重要知識</strong>
+          ${(n.bookLinks || []).map(link => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border);">
+              <div style="min-width:0;">
+                <strong style="font-size:0.82rem;">${escapeHtml(link.term)}</strong>
+                <div style="font-size:0.7rem;color:var(--muted);">${escapeHtml(link.category)} ｜ ${escapeHtml(link.bookName)}${link.added ? '' : '（登録済み項目）'}</div>
+              </div>
+              <button onclick="jumpToBookItem('${escapeHtml(link.subj)}','${escapeHtml(link.bookId)}','${escapeHtml(link.itemId)}')" style="background:var(--surface-2);color:var(--primary);border:1px solid var(--border);padding:6px 9px;font-size:0.72rem;white-space:nowrap;">📘 ブックで開く</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+      ${n.transcript ? `
+        <details style="margin-bottom:9px;">
+          <summary style="cursor:pointer;color:var(--muted);font-size:0.76rem;font-weight:700;">元の会話ログを表示</summary>
+          <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:9px;border-radius:8px;font-size:0.74rem;color:#cbd5e1;">${escapeHtml(n.transcript)}</pre>
+        </details>
+      ` : ''}
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button onclick="runAiDialogueNoteQuiz('${n.id}')" style="background:var(--primary);color:#07101d;padding:6px 12px;font-size:0.78rem;">💬 AI先生と対話チェック</button>
         <button onclick="simulateStumble('${n.id}')" style="background:var(--surface-2);color:var(--muted);border:1px solid var(--border);padding:6px 10px;font-size:0.74rem;">⚠️ つまずいた（⭐︎を外す）</button>
       </div>
     </div>
   `).join('') || '<p style="color:var(--muted);font-size:0.85rem;">条件に一致するノートはありません。</p>';
+  filtered.forEach((note, noteIndex) => {
+    const diagramContainer = document.getElementById(`noteDiagrams-${noteIndex}`);
+    if (!diagramContainer) return;
+    (note.diagrams || []).forEach(svgSource => {
+      const diagram = createSafeSvgCard(svgSource);
+      if (diagram) diagramContainer.appendChild(diagram);
+    });
+  });
+  typesetMath(noteItemsList);
+}
+
+function wrapBareNoteMath(text) {
+  const protectedMath = [];
+  const protectedText = text.replace(/(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g, expression => {
+    const placeholder = `\u0000MATH${protectedMath.length}\u0000`;
+    protectedMath.push(expression);
+    return placeholder;
+  });
+  const withMathDelimiters = protectedText.replace(
+    /(^|[^A-Za-z0-9$\\])([A-Za-z0-9]+(?:[_^](?:\{[^}]+\}|[A-Za-z0-9]+))+)(?=$|[^A-Za-z0-9])/g,
+    (_, prefix, expression) => `${prefix}$${expression}$`
+  );
+  return withMathDelimiters.replace(/\u0000MATH(\d+)\u0000/g, (_, index) => protectedMath[Number(index)]);
 }
 
 function jumpToBookTerm(term) {
   for (const subj of SUBJECTS) {
     for (const bk of (state.books[subj] || [])) {
-      if (bk.items.some(it => it.term === term)) {
-        curLibSubj = subj;
-        curBookId = bk.id;
-        switchLibMode('book');
-        renderLibBooks(term);
-        return;
-      }
+      const item = bk.items.find(it => it.term === term);
+      if (item) return jumpToBookItem(subj, bk.id, item.id);
     }
   }
   alert(`「${term}」の解説ページが見つかりませんでした。`);
+}
+
+function jumpToBookItem(subj, bookId, itemId) {
+  const book = (state.books[subj] || []).find(candidate => candidate.id === bookId);
+  if (!book || !book.items.some(item => item.id === itemId)) {
+    return alert('このノートに紐づくブック項目が見つかりませんでした。');
+  }
+  curLibSubj = subj;
+  curBookId = bookId;
+  switchLibMode('book');
+  switchView('library');
+  requestAnimationFrame(() => {
+    const target = document.getElementById(`bookItem-${itemId}`);
+    if (!target) return alert('ブックを開きましたが、対象項目を表示できませんでした。');
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.classList.remove('book-item-highlight');
+    void target.offsetWidth;
+    target.classList.add('book-item-highlight');
+    setTimeout(() => target.classList.remove('book-item-highlight'), 3000);
+  });
 }
 
 function simulateStumble(noteId) {
@@ -2154,15 +2530,17 @@ function renderLibQuizList() {
   const list = state.checkQuizzes.filter(q => q.subj === curLibSubj);
   document.getElementById('quizCollectionList').innerHTML = list.map(q => {
     const isMem = q.quizKind === 'memory_4choice';
+    const isStudyQuiz = q.quizKind === 'study_4choice';
+    const is4Choice = isMem || isStudyQuiz;
     return `
       <div class="card" style="padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-left:4px solid ${subjColor(q.subj)};">
         <div>
-          <span class="tag" style="color:${subjColor(q.subj)};border-color:${subjColor(q.subj)};">${q.subj}</span>
-          <span class="tag" style="color:${isMem ? 'var(--amber)' : 'var(--primary)'};">${isMem ? '🔘 暗記4択クイズ' : '💬 AI先生対話判定'}</span>
-          <strong style="font-size:0.92rem;">${q.title}</strong>
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">${q.q}</div>
+          <span class="tag" style="color:${subjColor(q.subj)};border-color:${subjColor(q.subj)};">${escapeHtml(q.subj)}</span>
+          <span class="tag" style="color:${isMem ? 'var(--amber)' : 'var(--primary)'};">${isMem ? '🔘 暗記4択クイズ' : isStudyQuiz ? '📝 学習確認4択' : '💬 AI先生対話判定'}</span>
+          <strong style="font-size:0.92rem;">${escapeHtml(q.title)}</strong>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">${escapeHtml(q.q)}</div>
         </div>
-        <button onclick="launchCheckQuiz('${q.id}')" style="background:${isMem ? 'var(--amber)' : 'var(--primary)'};color:#07101d;padding:8px 14px;white-space:nowrap;">開始 ›</button>
+        <button onclick="launchCheckQuiz('${q.id}')" style="background:${is4Choice ? 'var(--amber)' : 'var(--primary)'};color:#07101d;padding:8px 14px;white-space:nowrap;">開始 ›</button>
       </div>
     `;
   }).join('') || '<p style="color:var(--muted);font-size:0.85rem;">この教科の確認テストはありません。</p>';
@@ -2173,22 +2551,22 @@ function launchCheckQuiz(cqId) {
   if (!q) return;
 
   // BRANCH 1: Memorization item -> 4-Choice Quiz
-  if (q.quizKind === 'memory_4choice') {
+  if (q.quizKind === 'memory_4choice' || q.quizKind === 'study_4choice') {
     const col = subjColor(q.subj);
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="tag" style="color:${col};border-color:${col};">${SUBJ_ICONS[q.subj]} ${q.subj} ｜ 🔘 暗記4択確認クイズ</span>
         <button onclick="closeModal()" class="pill-btn">閉じる</button>
       </div>
-      <h2 style="margin:12px 0;">${q.title}</h2>
+      <h2 style="margin:12px 0;">${escapeHtml(q.title)}</h2>
       <div style="background:var(--bg);border:1px solid ${col};padding:14px;border-radius:12px;font-size:1rem;font-weight:800;margin-bottom:10px;">
-        ${q.q}
+        ${escapeHtml(q.q)}
       </div>
       <div class="choice-grid" id="cq4Grid">
         ${(q.choices || []).map((ch, idx) => `
           <button class="choice-btn" onclick="submitCq4Choice(this, ${idx === q.correctIndex})">
             <strong style="color:${col};">${['A','B','C','D'][idx]}.</strong>
-            <span>${ch}</span>
+            <span>${escapeHtml(ch)}</span>
           </button>
         `).join('')}
       </div>
@@ -2205,18 +2583,23 @@ function launchCheckQuiz(cqId) {
 
       const resArea = document.getElementById('cq4ResultArea');
       resArea.style.display = 'block';
+      const explanation = q.explanation
+        ? `<div style="font-size:0.82rem;line-height:1.55;margin-top:8px;"><strong>解説：</strong>${escapeHtml(q.explanation)}</div>`
+        : '';
       if (isCorrect) {
         resArea.innerHTML = `
           <div style="background:rgba(52,211,153,0.14);border:1px solid var(--green);padding:12px;border-radius:10px;margin-bottom:10px;">
             <strong style="color:var(--green);">⭕ 正解！暗記定着を確認しました。</strong>
+            ${explanation}
           </div>
           <button onclick="finalize4ChoicePass('${q.id}')" style="width:100%;background:var(--green);color:#07101d;padding:11px;">✔ タスク完了にして閉じる</button>
         `;
       } else {
         resArea.innerHTML = `
           <div style="background:rgba(248,113,113,0.14);border:1px solid var(--red);padding:12px;border-radius:10px;margin-bottom:10px;">
-            <strong style="color:var(--red);">❌ 不正解…正解は「${q.choices[q.correctIndex]}」です。</strong>
+            <strong style="color:var(--red);">❌ 不正解…正解は「${escapeHtml(q.choices[q.correctIndex])}」です。</strong>
             <div style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">残量タスクに要復習として残し、暗記フォルダにも連携します。</div>
+            ${explanation}
           </div>
           <button onclick="finalize4ChoiceFail('${q.id}')" style="width:100%;background:var(--surface-2);color:var(--text);padding:11px;">閉じて後で再挑戦する</button>
         `;
@@ -2428,7 +2811,8 @@ function renderTasksPage() {
     const isAI = t.type === 'ai';
     const col = subjColor(t.subj);
     const relQuiz = isAI ? state.checkQuizzes.find(q => q.id === t.targetId) : null;
-    const is4Choice = relQuiz && relQuiz.quizKind === 'memory_4choice';
+    const isStudyQuiz = relQuiz && relQuiz.quizKind === 'study_4choice';
+    const is4Choice = relQuiz && (relQuiz.quizKind === 'memory_4choice' || isStudyQuiz);
 
     return `
       <div class="task-item ${isAI ? 'ai-task' : 'real-task'} ${checked ? 'checked' : ''}">
@@ -2437,7 +2821,7 @@ function renderTasksPage() {
           <div>
             <div>
               <span class="tag" style="color:${isAI ? 'var(--primary)' : 'var(--orange)'};border-color:${isAI ? 'var(--primary)' : 'var(--orange)'};">
-                ${isAI ? (is4Choice ? '🔘 暗記4択クイズ' : '💬 AI先生対話判定') : '📋 現実の課題・提出物'}
+                ${isAI ? (isStudyQuiz ? '📝 学習確認4択' : is4Choice ? '🔘 暗記4択クイズ' : '💬 AI先生対話判定') : '📋 現実の課題・提出物'}
               </span>
               <span class="tag" style="color:${col};border-color:${col};">${SUBJ_ICONS[t.subj] || ''} ${t.subj}</span>
               ${t.due ? `<span style="font-size:0.72rem;color:var(--muted);">期限: ${t.due}</span>` : `<span style="font-size:0.72rem;color:var(--primary);">今日中に仕上げよう</span>`}
@@ -2632,7 +3016,7 @@ function confirmRemoveCalEvent(evId) {
       <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
       <button onclick="executeRemoveCalEvent('${ev.id}')" style="background:var(--red);color:#07101d;padding:10px;">削除する</button>
     </div>
-  `);
+  `, false, true);
   window.executeRemoveCalEvent = (id) => {
     state.calendarEvents = state.calendarEvents.filter(e => e.id !== id);
     saveState(); closeModal(); renderCalendarPage();
@@ -2714,7 +3098,7 @@ function openCalendarSettingsModal() {
       <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">閉じる</button>
       <button onclick="saveCalEvent()" style="background:var(--primary);color:#07101d;padding:10px;">カレンダーに書き込む</button>
     </div>
-  `);
+  `, false, true);
 
   window.pickCalSliderDate = (ds, el) => {
     window._calModalDate = ds;
@@ -2814,7 +3198,7 @@ function openExamDateModal() {
       <button onclick="closeModal()" style="background:var(--surface-2);color:var(--text);padding:10px;">キャンセル</button>
       <button onclick="saveGoalSettings()" style="background:var(--primary);color:#07101d;padding:10px;">保存</button>
     </div>
-  `);
+  `, false, true);
   window.pickGoalSliderDate = (ds, el) => {
     window._goalModalDate = ds;
     document.getElementById('goalPickedLbl').textContent = ds;
@@ -2864,7 +3248,7 @@ function openBackupModal() {
     <button onclick="exportJSON()" style="width:100%;background:var(--primary);color:#07101d;padding:10px;margin-bottom:10px;">📤 JSONファイルを保存</button>
     <input type="file" accept=".json" onchange="importJSON(event)" style="margin-bottom:10px;">
     <button onclick="closeModal()" style="width:100%;background:var(--surface-2);color:var(--text);padding:9px;">閉じる</button>
-  `);
+  `, false, true);
 }
 function exportJSON() {
   const a = document.createElement('a');
@@ -2879,14 +3263,21 @@ function importJSON(e) {
   r.readAsText(f);
 }
 
-function openModal(html, large = false) {
+function openModal(html, large = false, closeOnOverlay = false) {
   const box = document.getElementById('modalBox');
+  const overlay = document.getElementById('modalBg');
   box.className = large ? 'modal-box fullscreen-test' : 'modal-box';
   box.innerHTML = html;
-  document.getElementById('modalBg').classList.add('open');
+  overlay.dataset.closeOnOverlay = closeOnOverlay ? 'true' : 'false';
+  overlay.classList.add('open');
   typesetMath(box);
 }
 function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+const modalOverlay = document.getElementById('modalBg');
+modalOverlay.addEventListener('click', event => {
+  if (event.target === modalOverlay && modalOverlay.dataset.closeOnOverlay === 'true') closeModal();
+});
 
 renderHome();
 </script>
